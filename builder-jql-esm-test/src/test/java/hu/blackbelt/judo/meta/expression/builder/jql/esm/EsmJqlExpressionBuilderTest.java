@@ -349,4 +349,13 @@ public class EsmJqlExpressionBuilderTest extends AbstractEsmJqlExpressionBuilder
         assertDoesNotThrow(() -> createExpression("'str'!capitalize()"));
     }
 
+    @Test
+    public void testTrim() {
+        StringType stringType = newStringTypeBuilder().withName("String").withMaxLength(255).build();
+        initResources(createTestModel(stringType));
+        assertDoesNotThrow(() -> createExpression("'  str  '!trim()"));
+        assertDoesNotThrow(() -> createExpression("'  str  '!ltrim()"));
+        assertDoesNotThrow(() -> createExpression("'  str  '!rtrim()"));
+    }
+
 }
