@@ -332,4 +332,30 @@ public class EsmJqlExpressionBuilderTest extends AbstractEsmJqlExpressionBuilder
         assertThat(exception.getMessage(), containsString(INVALID_ATTRIBUTE_SELECTOR));
     }
 
+    @Test
+    public void testLowerAndUpper() {
+        StringType stringType = newStringTypeBuilder().withName("String").withMaxLength(255).build();
+        initResources(createTestModel(stringType));
+        assertDoesNotThrow(() -> createExpression("'str'!upper()"));
+        assertDoesNotThrow(() -> createExpression("'str'!upperCase()"));
+        assertDoesNotThrow(() -> createExpression("'STR'!lower()"));
+        assertDoesNotThrow(() -> createExpression("'STR'!lowerCase()"));
+    }
+
+    @Test
+    public void testCapitalize() {
+        StringType stringType = newStringTypeBuilder().withName("String").withMaxLength(255).build();
+        initResources(createTestModel(stringType));
+        assertDoesNotThrow(() -> createExpression("'str'!capitalize()"));
+    }
+
+    @Test
+    public void testTrim() {
+        StringType stringType = newStringTypeBuilder().withName("String").withMaxLength(255).build();
+        initResources(createTestModel(stringType));
+        assertDoesNotThrow(() -> createExpression("'  str  '!trim()"));
+        assertDoesNotThrow(() -> createExpression("'  str  '!ltrim()"));
+        assertDoesNotThrow(() -> createExpression("'  str  '!rtrim()"));
+    }
+
 }
