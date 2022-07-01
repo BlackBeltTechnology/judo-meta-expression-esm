@@ -342,4 +342,11 @@ public class EsmJqlExpressionBuilderTest extends AbstractEsmJqlExpressionBuilder
         assertDoesNotThrow(() -> createExpression("'STR'!lowerCase()"));
     }
 
+    @Test
+    public void testCapitalize() {
+        StringType stringType = newStringTypeBuilder().withName("String").withMaxLength(255).build();
+        initResources(createTestModel(stringType));
+        assertDoesNotThrow(() -> createExpression("'str'!capitalize()"));
+    }
+
 }
