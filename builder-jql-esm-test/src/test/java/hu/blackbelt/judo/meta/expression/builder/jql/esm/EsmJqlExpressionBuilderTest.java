@@ -7,8 +7,9 @@ import hu.blackbelt.judo.meta.esm.structure.*;
 import hu.blackbelt.judo.meta.esm.type.*;
 import hu.blackbelt.judo.meta.expression.*;
 import hu.blackbelt.judo.meta.expression.builder.jql.JqlExpressionBuildException;
-import hu.blackbelt.judo.meta.expression.numeric.SequenceExpression;
+import hu.blackbelt.judo.meta.expression.numeric.*;
 import hu.blackbelt.judo.meta.expression.operator.SequenceOperator;
+import hu.blackbelt.judo.meta.expression.string.*;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -330,6 +331,46 @@ public class EsmJqlExpressionBuilderTest extends AbstractEsmJqlExpressionBuilder
         JqlExpressionBuildException exception =
                 assertThrows(JqlExpressionBuildException.class, () -> createExpression("demo::Tester.name"));
         assertThat(exception.getMessage(), containsString(INVALID_ATTRIBUTE_SELECTOR));
+    }
+
+    @Test
+    public void testLowerAndUpper() {
+        initResources(null);
+        assertTrue(assertDoesNotThrow(() -> createExpression("'str'!upper()")) instanceof UpperCase);
+        assertTrue(assertDoesNotThrow(() -> createExpression("'str'!upperCase()")) instanceof UpperCase);
+        assertTrue(assertDoesNotThrow(() -> createExpression("'STR'!lower()")) instanceof LowerCase);
+        assertTrue(assertDoesNotThrow(() -> createExpression("'STR'!lowerCase()")) instanceof LowerCase);
+    }
+
+    @Test
+    public void testCapitalize() {
+        initResources(null);
+        assertTrue(assertDoesNotThrow(() -> createExpression("'str'!capitalize()")) instanceof Capitalize);
+    }
+
+    @Test
+    public void testTrim() {
+        initResources(null);
+        Expression trim = assertDoesNotThrow(() -> createExpression("'  str  '!trim()"));
+        assertTrue(trim instanceof Trim);
+        assertEquals(TrimType.BOTH, ((Trim) trim).getTrimType());
+        Expression ltrim = assertDoesNotThrow(() -> createExpression("'  str  '!ltrim()"));
+        assertTrue(ltrim instanceof Trim);
+        assertEquals(TrimType.LEFT, ((Trim) ltrim).getTrimType());
+        Expression rtrim = assertDoesNotThrow(() -> createExpression("'  str  '!rtrim()"));
+        assertTrue(rtrim instanceof Trim);
+        assertEquals(TrimType.RIGHT, ((Trim) rtrim).getTrimType());
+    }
+
+    @Test
+    public void testNumericFunctions() {
+        initResources(null);
+        assertTrue(assertDoesNotThrow(() -> createExpression("6!abs()")) instanceof AbsoluteExpression);
+        assertTrue(assertDoesNotThrow(() -> createExpression("6!ceil()")) instanceof CeilExpression);
+        assertTrue(assertDoesNotThrow(() -> createExpression("6!floor()")) instanceof FloorExpression);
+        assertTrue(assertDoesNotThrow(() -> createExpression("6.5!abs()")) instanceof AbsoluteExpression);
+        assertTrue(assertDoesNotThrow(() -> createExpression("6.5!ceil()")) instanceof CeilExpression);
+        assertTrue(assertDoesNotThrow(() -> createExpression("6.5!floor()")) instanceof FloorExpression);
     }
 
 }
