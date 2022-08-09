@@ -342,11 +342,11 @@ public class EsmJqlExpressionBuilderTest extends AbstractEsmJqlExpressionBuilder
         assertTrue(assertDoesNotThrow(() -> createExpression("'STR'!lowerCase()")) instanceof LowerCase);
     }
 
-    @Test
-    public void testCapitalize() {
-        initResources(null);
-        assertTrue(assertDoesNotThrow(() -> createExpression("'str'!capitalize()")) instanceof Capitalize);
-    }
+//    @Test
+//    public void testCapitalize() {
+//        initResources(null);
+//        assertTrue(assertDoesNotThrow(() -> createExpression("'str'!capitalize()")) instanceof Capitalize);
+//    }
 
     @Test
     public void testTrim() {
