@@ -5,6 +5,7 @@ import hu.blackbelt.judo.meta.esm.namespace.Package;
 import hu.blackbelt.judo.meta.esm.structure.Class;
 import hu.blackbelt.judo.meta.esm.structure.*;
 import hu.blackbelt.judo.meta.esm.type.*;
+import hu.blackbelt.judo.meta.esm.type.util.builder.*;
 import hu.blackbelt.judo.meta.expression.*;
 import hu.blackbelt.judo.meta.expression.builder.jql.JqlExpressionBuildException;
 import hu.blackbelt.judo.meta.expression.numeric.*;
@@ -371,6 +372,21 @@ public class EsmJqlExpressionBuilderTest extends AbstractEsmJqlExpressionBuilder
         assertTrue(assertDoesNotThrow(() -> createExpression("6.5!abs()")) instanceof AbsoluteExpression);
         assertTrue(assertDoesNotThrow(() -> createExpression("6.5!ceil()")) instanceof CeilExpression);
         assertTrue(assertDoesNotThrow(() -> createExpression("6.5!floor()")) instanceof FloorExpression);
+    }
+
+    @Test
+    public void testTimestampCreation() {
+        TimestampType timestampType = TimestampTypeBuilder.create().withName("Timestamp").build();
+        DateType dateType = DateTypeBuilder.create().withName("Date").build();
+        TimeType timeType = TimeTypeBuilder.create().withName("Time").build();
+        initResources(createTestModel(timestampType, dateType, timeType));
+
+        Expression timestampFromDate = createExpression("demo::Timestamp!of(`2022-09-19`)");
+        Expression timestampFromDateAndTime = createExpression("demo::Timestamp!of(`2022-09-19`, `01:00:00`)");
+        Expression timestampFromDateAndTimeConstruction = createExpression("demo::Timestamp!of(demo::Date!of(2022, 09, 19), demo::Time!of(1, 0, 0))");
+
+        assertThrows(Exception.class, () -> createExpression("demo::Timestamp!of(`01:00:00`)"));
+        assertThrows(Exception.class, () -> createExpression("demo::Timestamp!of(`01:00:00`, `2022-09-19`)"));
     }
 
 }
