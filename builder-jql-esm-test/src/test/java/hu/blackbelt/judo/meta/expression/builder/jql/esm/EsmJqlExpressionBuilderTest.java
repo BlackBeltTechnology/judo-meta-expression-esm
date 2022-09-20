@@ -376,9 +376,9 @@ public class EsmJqlExpressionBuilderTest extends AbstractEsmJqlExpressionBuilder
 
     @Test
     public void testTimestampCreation() {
-        TimestampType timestampType = TimestampTypeBuilder.create().withName("Timestamp").build();
-        DateType dateType = DateTypeBuilder.create().withName("Date").build();
-        TimeType timeType = TimeTypeBuilder.create().withName("Time").build();
+        TimestampType timestampType = newTimestampTypeBuilder().withName("Timestamp").build();
+        DateType dateType = newDateTypeBuilder().withName("Date").build();
+        TimeType timeType = newTimeTypeBuilder().withName("Time").build();
         initResources(createTestModel(timestampType, dateType, timeType));
 
         Expression timestampFromDate = createExpression("demo::Timestamp!of(`2022-09-19`)");
@@ -392,12 +392,21 @@ public class EsmJqlExpressionBuilderTest extends AbstractEsmJqlExpressionBuilder
 
     @Test
     public void testTimestampConversion() {
-        TimestampType timestampType = TimestampTypeBuilder.create().withName("Timestamp").build();
-        DateType dateType = DateTypeBuilder.create().withName("Date").build();
-        TimeType timeType = TimeTypeBuilder.create().withName("Time").build();
+        TimestampType timestampType = newTimestampTypeBuilder().withName("Timestamp").build();
+        DateType dateType = newDateTypeBuilder().withName("Date").build();
+        TimeType timeType = newTimeTypeBuilder().withName("Time").build();
         initResources(createTestModel(timestampType, dateType, timeType));
 
         Expression timestampAsMilliseconds = createExpression("demo::Timestamp!of(`2022-09-19`)!asMilliseconds()");
+    }
+
+    @Test
+    public void testTimestampFromMilliseconds() {
+        TimestampType timestampType = newTimestampTypeBuilder().withName("Timestamp").build();
+        NumericType integerType = newNumericTypeBuilder().withName("Integer").withPrecision(15).withScale(0).build();
+        initResources(createTestModel(timestampType, integerType));
+
+        Expression timestampFromMilliseconds = createExpression("demo::Timestamp!fromMilliseconds(9999999999)");
     }
 
 }
