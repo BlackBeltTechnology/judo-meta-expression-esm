@@ -409,4 +409,14 @@ public class EsmJqlExpressionBuilderTest extends AbstractEsmJqlExpressionBuilder
         Expression timestampFromMilliseconds = createExpression("demo::Timestamp!fromMilliseconds(9999999999)");
     }
 
+    @Test
+    public void testDateAndTimeOfTimestamp() {
+        TimestampType timestampType = newTimestampTypeBuilder().withName("Timestamp").build();
+        NumericType integerType = newNumericTypeBuilder().withName("Integer").withPrecision(15).withScale(0).build();
+        initResources(createTestModel(timestampType, integerType));
+
+        Expression dateOfTimestamp = createExpression("demo::Timestamp!of(`2022-09-21`, `11:11:11`)!date()");
+        Expression timeOfTimestamp = createExpression("demo::Timestamp!of(`2022-09-21`, `11:11:11`)!time()");
+    }
+
 }
