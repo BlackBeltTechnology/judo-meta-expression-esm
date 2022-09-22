@@ -419,4 +419,27 @@ public class EsmJqlExpressionBuilderTest extends AbstractEsmJqlExpressionBuilder
         Expression timeOfTimestamp = createExpression("demo::Timestamp!of(`2022-09-21`, `11:11:11`)!time()");
     }
 
+    @Test
+    public void testTimestampPlus() {
+        TimestampType timestampType = newTimestampTypeBuilder().withName("Timestamp").build();
+        NumericType integerType = newNumericTypeBuilder().withName("Integer").withPrecision(15).withScale(0).build();
+        initResources(createTestModel(timestampType, integerType));
+
+        Expression plusYears = createExpression("demo::Timestamp!of(`2022-09-21`, `11:11:11`)!plusYears(1)");
+        Expression plusMonths = createExpression("demo::Timestamp!of(`2022-09-21`, `11:11:11`)!plusMonths(1)");
+        Expression plusDays = createExpression("demo::Timestamp!of(`2022-09-21`, `11:11:11`)!plusDays(1)");
+        Expression plusHours = createExpression("demo::Timestamp!of(`2022-09-21`, `11:11:11`)!plusHours(1)");
+        Expression plusMinutes = createExpression("demo::Timestamp!of(`2022-09-21`, `11:11:11`)!plusMinutes(1)");
+        Expression plusSeconds = createExpression("demo::Timestamp!of(`2022-09-21`, `11:11:11`)!plusSeconds(1)");
+        Expression plusMilliseconds = createExpression("demo::Timestamp!of(`2022-09-21`, `11:11:11`)!plusMilliseconds(1)");
+
+        Expression plusYearsM = createExpression("demo::Timestamp!of(`2022-09-21`, `11:11:11`)!plusYears(-1)");
+        Expression plusMonthsM = createExpression("demo::Timestamp!of(`2022-09-21`, `11:11:11`)!plusMonths(-1)");
+        Expression plusDaysM = createExpression("demo::Timestamp!of(`2022-09-21`, `11:11:11`)!plusDays(-1)");
+        Expression plusHoursM = createExpression("demo::Timestamp!of(`2022-09-21`, `11:11:11`)!plusHours(-1)");
+        Expression plusMinutesM = createExpression("demo::Timestamp!of(`2022-09-21`, `11:11:11`)!plusMinutes(-1)");
+        Expression plusSecondsM = createExpression("demo::Timestamp!of(`2022-09-21`, `11:11:11`)!plusSeconds(-1)");
+        Expression plusMillisecondsM = createExpression("demo::Timestamp!of(`2022-09-21`, `11:11:11`)!plusMilliseconds(-1)");
+    }
+
 }
