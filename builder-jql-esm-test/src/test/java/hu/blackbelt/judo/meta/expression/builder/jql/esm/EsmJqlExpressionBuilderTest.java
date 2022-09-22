@@ -442,4 +442,14 @@ public class EsmJqlExpressionBuilderTest extends AbstractEsmJqlExpressionBuilder
         Expression plusMillisecondsM = createExpression("demo::Timestamp!of(`2022-09-21`, `11:11:11`)!plusMilliseconds(-1)");
     }
 
+    @Test
+    public void testRound() {
+        NumericType integerType = newNumericTypeBuilder().withName("Integer").withPrecision(15).withScale(0).build();
+        NumericType doubleType = newNumericTypeBuilder().withName("Integer").withPrecision(15).withScale(5).build();
+        initResources(createTestModel(doubleType, integerType));
+
+        Expression integerRound = createExpression("15!round()");
+        Expression doubleRound = createExpression("15.5!round()");
+    }
+
 }
