@@ -25,6 +25,7 @@ import hu.blackbelt.judo.meta.esm.namespace.Package;
 import hu.blackbelt.judo.meta.esm.structure.Class;
 import hu.blackbelt.judo.meta.esm.structure.*;
 import hu.blackbelt.judo.meta.esm.type.*;
+import hu.blackbelt.judo.meta.esm.type.util.builder.*;
 import hu.blackbelt.judo.meta.expression.*;
 import hu.blackbelt.judo.meta.expression.builder.jql.JqlExpressionBuildException;
 import hu.blackbelt.judo.meta.expression.numeric.*;
@@ -391,6 +392,84 @@ public class EsmJqlExpressionBuilderTest extends AbstractEsmJqlExpressionBuilder
         assertTrue(assertDoesNotThrow(() -> createExpression("6.5!abs()")) instanceof AbsoluteExpression);
         assertTrue(assertDoesNotThrow(() -> createExpression("6.5!ceil()")) instanceof CeilExpression);
         assertTrue(assertDoesNotThrow(() -> createExpression("6.5!floor()")) instanceof FloorExpression);
+    }
+
+    @Test
+    public void testTimestampCreation() {
+        TimestampType timestampType = newTimestampTypeBuilder().withName("Timestamp").build();
+        DateType dateType = newDateTypeBuilder().withName("Date").build();
+        TimeType timeType = newTimeTypeBuilder().withName("Time").build();
+        initResources(createTestModel(timestampType, dateType, timeType));
+
+        Expression timestampFromDate = createExpression("demo::Timestamp!of(`2022-09-19`)");
+        Expression timestampFromDateAndTime = createExpression("demo::Timestamp!of(`2022-09-19`, `11:11:11`)");
+        Expression timestampFromDateAndTimeConstruction = createExpression("demo::Timestamp!of(demo::Date!of(2022, 09, 19), demo::Time!of(11, 11, 11))");
+        Expression timestampFromIntegers = createExpression("demo::Timestamp!of(2022, 9, 19, 11, 11, 11)");
+
+        assertThrows(Exception.class, () -> createExpression("demo::Timestamp!of(`11:11:11`)"));
+        assertThrows(Exception.class, () -> createExpression("demo::Timestamp!of(`11:11:11`, `2022-09-19`)"));
+    }
+
+    @Test
+    public void testTimestampConversion() {
+        TimestampType timestampType = newTimestampTypeBuilder().withName("Timestamp").build();
+        DateType dateType = newDateTypeBuilder().withName("Date").build();
+        TimeType timeType = newTimeTypeBuilder().withName("Time").build();
+        initResources(createTestModel(timestampType, dateType, timeType));
+
+        Expression timestampAsMilliseconds = createExpression("demo::Timestamp!of(`2022-09-19`)!asMilliseconds()");
+    }
+
+    @Test
+    public void testTimestampFromMilliseconds() {
+        TimestampType timestampType = newTimestampTypeBuilder().withName("Timestamp").build();
+        NumericType integerType = newNumericTypeBuilder().withName("Integer").withPrecision(15).withScale(0).build();
+        initResources(createTestModel(timestampType, integerType));
+
+        Expression timestampFromMilliseconds = createExpression("demo::Timestamp!fromMilliseconds(9999999999)");
+    }
+
+    @Test
+    public void testDateAndTimeOfTimestamp() {
+        TimestampType timestampType = newTimestampTypeBuilder().withName("Timestamp").build();
+        NumericType integerType = newNumericTypeBuilder().withName("Integer").withPrecision(15).withScale(0).build();
+        initResources(createTestModel(timestampType, integerType));
+
+        Expression dateOfTimestamp = createExpression("demo::Timestamp!of(`2022-09-21`, `11:11:11`)!date()");
+        Expression timeOfTimestamp = createExpression("demo::Timestamp!of(`2022-09-21`, `11:11:11`)!time()");
+    }
+
+    @Test
+    public void testTimestampPlus() {
+        TimestampType timestampType = newTimestampTypeBuilder().withName("Timestamp").build();
+        NumericType integerType = newNumericTypeBuilder().withName("Integer").withPrecision(15).withScale(0).build();
+        initResources(createTestModel(timestampType, integerType));
+
+        Expression plusYears = createExpression("demo::Timestamp!of(`2022-09-21`, `11:11:11`)!plusYears(1)");
+        Expression plusMonths = createExpression("demo::Timestamp!of(`2022-09-21`, `11:11:11`)!plusMonths(1)");
+        Expression plusDays = createExpression("demo::Timestamp!of(`2022-09-21`, `11:11:11`)!plusDays(1)");
+        Expression plusHours = createExpression("demo::Timestamp!of(`2022-09-21`, `11:11:11`)!plusHours(1)");
+        Expression plusMinutes = createExpression("demo::Timestamp!of(`2022-09-21`, `11:11:11`)!plusMinutes(1)");
+        Expression plusSeconds = createExpression("demo::Timestamp!of(`2022-09-21`, `11:11:11`)!plusSeconds(1)");
+        Expression plusMilliseconds = createExpression("demo::Timestamp!of(`2022-09-21`, `11:11:11`)!plusMilliseconds(1)");
+
+        Expression plusYearsM = createExpression("demo::Timestamp!of(`2022-09-21`, `11:11:11`)!plusYears(-1)");
+        Expression plusMonthsM = createExpression("demo::Timestamp!of(`2022-09-21`, `11:11:11`)!plusMonths(-1)");
+        Expression plusDaysM = createExpression("demo::Timestamp!of(`2022-09-21`, `11:11:11`)!plusDays(-1)");
+        Expression plusHoursM = createExpression("demo::Timestamp!of(`2022-09-21`, `11:11:11`)!plusHours(-1)");
+        Expression plusMinutesM = createExpression("demo::Timestamp!of(`2022-09-21`, `11:11:11`)!plusMinutes(-1)");
+        Expression plusSecondsM = createExpression("demo::Timestamp!of(`2022-09-21`, `11:11:11`)!plusSeconds(-1)");
+        Expression plusMillisecondsM = createExpression("demo::Timestamp!of(`2022-09-21`, `11:11:11`)!plusMilliseconds(-1)");
+    }
+
+    @Test
+    public void testRound() {
+        NumericType integerType = newNumericTypeBuilder().withName("Integer").withPrecision(15).withScale(0).build();
+        NumericType doubleType = newNumericTypeBuilder().withName("Integer").withPrecision(15).withScale(5).build();
+        initResources(createTestModel(doubleType, integerType));
+
+        Expression integerRound = createExpression("15!round()");
+        Expression doubleRound = createExpression("15.5!round()");
     }
 
 }
