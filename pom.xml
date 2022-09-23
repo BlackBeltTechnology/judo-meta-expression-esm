@@ -92,7 +92,7 @@
         <pax-exam-version>4.13.4</pax-exam-version>
 
 		<judo-meta-expression-version>1.0.1</judo-meta-expression-version>
-        <judo-meta-esm-version>1.0.0</judo-meta-esm-version>
+        <judo-meta-esm-version>1.1.0</judo-meta-esm-version>
         <judo-meta-jql-version>1.0.1</judo-meta-jql-version>
         <judo-meta-measure-version>1.0.0</judo-meta-measure-version>
 
