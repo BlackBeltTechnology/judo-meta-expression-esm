@@ -472,4 +472,22 @@ public class EsmJqlExpressionBuilderTest extends AbstractEsmJqlExpressionBuilder
         Expression doubleRound = createExpression("15.5!round()");
     }
 
+    @Test
+    public void testNumericOperators() {
+        NumericType integerType = newNumericTypeBuilder().withName("Integer").withPrecision(15).withScale(0).build();
+        NumericType doubleType = newNumericTypeBuilder().withName("Integer").withPrecision(15).withScale(5).build();
+        initResources(createTestModel(doubleType, integerType));
+
+        final List<String> operators = List.of("+", "-", "/", "*", "mod", "div");
+        final List<String> numbers = List.of("1", "1.9");
+
+        for (String left : numbers) {
+            for (String right : numbers) {
+                for (String operator : operators) {
+                    createExpression(String.format("%s %s %s", left, operator, right));
+                }
+            }
+        }
+    }
+
 }
