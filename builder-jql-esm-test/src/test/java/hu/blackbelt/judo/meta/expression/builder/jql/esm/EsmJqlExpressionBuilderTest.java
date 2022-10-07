@@ -470,6 +470,7 @@ public class EsmJqlExpressionBuilderTest extends AbstractEsmJqlExpressionBuilder
 
         Expression integerRound = createExpression("15!round()");
         Expression doubleRound = createExpression("15.5!round()");
+        Expression doubleRoundWithScale = createExpression("15.348615!round(2)");
     }
 
     @Test
@@ -488,6 +489,33 @@ public class EsmJqlExpressionBuilderTest extends AbstractEsmJqlExpressionBuilder
                 }
             }
         }
+    }
+
+    @Test
+    public void testPadding() {
+        initResources(null);
+        Expression lpad = createExpression("'str'!lpad(10)");
+        Expression lpad1 = createExpression("'str'!lpad(10, '*')");
+        Expression rpad = createExpression("'str'!rpad(10)");
+        Expression rpad1 = createExpression("'str'!rpad(10, '*')");
+    }
+
+    @Test
+    public void testTimeConversion() {
+        TimeType timeType = newTimeTypeBuilder().withName("Time").build();
+        initResources(createTestModel(timeType));
+
+        Expression timeFromSeconds = createExpression("demo::Time!fromSeconds(666)");
+        Expression fromSeconds = createExpression("demo::Time!fromSeconds(666)!asSeconds()");
+    }
+
+    @Test
+    public void testDateExtract() {
+        DateType dateType = newDateTypeBuilder().withName("Date").build();
+        initResources(createTestModel(dateType));
+
+        Expression dayOfWeek = createExpression("`2022-10-07`!dayOfWeek()");
+        Expression dayOfYear = createExpression("`2022-10-07`!dayOfYear()");
     }
 
 }
