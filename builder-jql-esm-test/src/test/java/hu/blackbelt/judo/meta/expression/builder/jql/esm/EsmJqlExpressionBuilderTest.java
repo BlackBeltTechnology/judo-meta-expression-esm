@@ -29,6 +29,7 @@ import hu.blackbelt.judo.meta.esm.type.*;
 import hu.blackbelt.judo.meta.esm.type.util.builder.StringTypeBuilder;
 import hu.blackbelt.judo.meta.expression.*;
 import hu.blackbelt.judo.meta.expression.builder.jql.JqlExpressionBuildException;
+import hu.blackbelt.judo.meta.expression.logical.UndefinedComparison;
 import hu.blackbelt.judo.meta.expression.numeric.*;
 import hu.blackbelt.judo.meta.expression.operator.SequenceOperator;
 import hu.blackbelt.judo.meta.expression.string.*;
@@ -539,16 +540,27 @@ public class EsmJqlExpressionBuilderTest extends AbstractEsmJqlExpressionBuilder
                                                                 .build());
 
         initResources(createTestModel(stringType, tester));
-        Expression trueDefined = createExpression("true!isDefined()");
-        Expression logicalDefined = createExpression("(true and true)!isDefined()");
-        Expression oneDefined = createExpression("1!isDefined()");
-        Expression integerArithmeticDefined = createExpression("(1 + 2)!isDefined()");
-        Expression dateDefined = createExpression("`2022-10-11`!isDefined()");
-        Expression selfUndefined = createExpression(tester, "self.undefined!isDefined()");
-        Expression stringArithmeticDefined = createExpression(tester, "(self.undefined + 'apple')!isDefined()");
-        Expression relationDefined = createExpression(tester, "self.t!isDefined()");
-        Expression attributeOfRelationDefined = createExpression(tester, "self.t.undefined!isDefined()");
-        Expression relationsAttributeStringArithmeticDefined = createExpression(tester, "(self.t.undefined + 'apple')!isDefined()");
+
+        Expression trueDefined = assertDoesNotThrow(() -> createExpression("true!isDefined()"));
+        assertTrue(trueDefined instanceof UndefinedComparison);
+        Expression logicalDefined = assertDoesNotThrow(() -> createExpression("(true and true)!isDefined()"));
+        assertTrue(logicalDefined instanceof UndefinedComparison);
+        Expression oneDefined = assertDoesNotThrow(() -> createExpression("1!isDefined()"));
+        assertTrue(oneDefined instanceof UndefinedComparison);
+        Expression integerArithmeticDefined = assertDoesNotThrow(() -> createExpression("(1 + 2)!isDefined()"));
+        assertTrue(integerArithmeticDefined instanceof UndefinedComparison);
+        Expression dateDefined = assertDoesNotThrow(() -> createExpression("`2022-10-11`!isDefined()"));
+        assertTrue(dateDefined instanceof UndefinedComparison);
+        Expression selfUndefined = assertDoesNotThrow(() -> createExpression(tester, "self.undefined!isDefined()"));
+        assertTrue(selfUndefined instanceof UndefinedComparison);
+        Expression stringArithmeticDefined = assertDoesNotThrow(() -> createExpression(tester, "(self.undefined + 'apple')!isDefined()"));
+        assertTrue(stringArithmeticDefined instanceof UndefinedComparison);
+        Expression relationDefined = assertDoesNotThrow(() -> createExpression(tester, "self.t!isDefined()"));
+        assertTrue(relationDefined instanceof UndefinedComparison);
+        Expression attributeOfRelationDefined = assertDoesNotThrow(() -> createExpression(tester, "self.t.undefined!isDefined()"));
+        assertTrue(attributeOfRelationDefined instanceof UndefinedComparison);
+        Expression relationsAttributeStringArithmeticDefined = assertDoesNotThrow(() -> createExpression(tester, "(self.t.undefined + 'apple')!isDefined()"));
+        assertTrue(relationsAttributeStringArithmeticDefined instanceof UndefinedComparison);
     }
 
 }
