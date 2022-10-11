@@ -9,13 +9,13 @@ package hu.blackbelt.judo.meta.expression.builder.jql.esm;
  * This program and the accompanying materials are made available under the
  * terms of the Eclipse Public License 2.0 which is available at
  * http://www.eclipse.org/legal/epl-2.0.
- * 
+ *
  * This Source Code may also be made available under the following Secondary
  * Licenses when the conditions for such availability set forth in the Eclipse
  * Public License, v. 2.0 are satisfied: GNU General Public License, version 2
  * with the GNU Classpath Exception which is
  * available at https://www.gnu.org/software/classpath/license.html.
- * 
+ *
  * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
  * #L%
  */
@@ -24,8 +24,9 @@ import hu.blackbelt.judo.meta.esm.measure.MeasuredType;
 import hu.blackbelt.judo.meta.esm.namespace.Package;
 import hu.blackbelt.judo.meta.esm.structure.Class;
 import hu.blackbelt.judo.meta.esm.structure.*;
+import hu.blackbelt.judo.meta.esm.structure.util.builder.*;
 import hu.blackbelt.judo.meta.esm.type.*;
-import hu.blackbelt.judo.meta.esm.type.util.builder.*;
+import hu.blackbelt.judo.meta.esm.type.util.builder.StringTypeBuilder;
 import hu.blackbelt.judo.meta.expression.*;
 import hu.blackbelt.judo.meta.expression.builder.jql.JqlExpressionBuildException;
 import hu.blackbelt.judo.meta.expression.numeric.*;
@@ -516,6 +517,38 @@ public class EsmJqlExpressionBuilderTest extends AbstractEsmJqlExpressionBuilder
 
         Expression dayOfWeek = createExpression("`2022-10-07`!dayOfWeek()");
         Expression dayOfYear = createExpression("`2022-10-07`!dayOfYear()");
+    }
+
+    @Test
+    public void testIsDefinedOnAll() {
+        StringType stringType = StringTypeBuilder.create().withName("String").withMaxLength(255).build();
+
+        EntityType tester = EntityTypeBuilder.create()
+                                             .withName("Tester")
+                                             .withAttributes(DataMemberBuilder.create()
+                                                                              .withName("undefined")
+                                                                              .withDataType(stringType)
+                                                                              .withMemberType(MemberType.STORED)
+                                                                              .build())
+                                             .build();
+        tester.getRelations().add(OneWayRelationMemberBuilder.create()
+                                                                .withName("t")
+                                                                .withTarget(tester)
+                                                                .withLower(0).withUpper(1)
+                                                                .withMemberType(MemberType.STORED)
+                                                                .build());
+
+        initResources(createTestModel(stringType, tester));
+        Expression trueDefined = createExpression("true!isDefined()");
+        Expression logicalDefined = createExpression("(true and true)!isDefined()");
+        Expression oneDefined = createExpression("1!isDefined()");
+        Expression integerArithmeticDefined = createExpression("(1 + 2)!isDefined()");
+        Expression dateDefined = createExpression("`2022-10-11`!isDefined()");
+        Expression selfUndefined = createExpression(tester, "self.undefined!isDefined()");
+        Expression stringArithmeticDefined = createExpression(tester, "(self.undefined + 'apple')!isDefined()");
+        Expression relationDefined = createExpression(tester, "self.t!isDefined()");
+        Expression attributeOfRelationDefined = createExpression(tester, "self.t.undefined!isDefined()");
+        Expression relationsAttributeStringArithmeticDefined = createExpression(tester, "(self.t.undefined + 'apple')!isDefined()");
     }
 
 }
