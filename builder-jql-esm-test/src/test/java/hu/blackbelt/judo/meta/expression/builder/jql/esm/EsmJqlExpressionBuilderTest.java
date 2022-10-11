@@ -29,6 +29,7 @@ import hu.blackbelt.judo.meta.esm.type.*;
 import hu.blackbelt.judo.meta.esm.type.util.builder.StringTypeBuilder;
 import hu.blackbelt.judo.meta.expression.*;
 import hu.blackbelt.judo.meta.expression.builder.jql.JqlExpressionBuildException;
+import hu.blackbelt.judo.meta.expression.logical.NegationExpression;
 import hu.blackbelt.judo.meta.expression.logical.UndefinedComparison;
 import hu.blackbelt.judo.meta.expression.numeric.*;
 import hu.blackbelt.judo.meta.expression.operator.SequenceOperator;
@@ -542,25 +543,35 @@ public class EsmJqlExpressionBuilderTest extends AbstractEsmJqlExpressionBuilder
         initResources(createTestModel(stringType, tester));
 
         Expression trueDefined = assertDoesNotThrow(() -> createExpression("true!isDefined()"));
-        assertTrue(trueDefined instanceof UndefinedComparison);
+        assertTrue(trueDefined instanceof NegationExpression);
+        assertTrue(((NegationExpression) trueDefined).getExpression() instanceof UndefinedComparison);
         Expression logicalDefined = assertDoesNotThrow(() -> createExpression("(true and true)!isDefined()"));
-        assertTrue(logicalDefined instanceof UndefinedComparison);
+        assertTrue(logicalDefined instanceof NegationExpression);
+        assertTrue(((NegationExpression) logicalDefined).getExpression() instanceof UndefinedComparison);
         Expression oneDefined = assertDoesNotThrow(() -> createExpression("1!isDefined()"));
-        assertTrue(oneDefined instanceof UndefinedComparison);
+        assertTrue(oneDefined instanceof NegationExpression);
+        assertTrue(((NegationExpression) oneDefined).getExpression() instanceof UndefinedComparison);
         Expression integerArithmeticDefined = assertDoesNotThrow(() -> createExpression("(1 + 2)!isDefined()"));
-        assertTrue(integerArithmeticDefined instanceof UndefinedComparison);
+        assertTrue(integerArithmeticDefined instanceof NegationExpression);
+        assertTrue(((NegationExpression) integerArithmeticDefined).getExpression() instanceof UndefinedComparison);
         Expression dateDefined = assertDoesNotThrow(() -> createExpression("`2022-10-11`!isDefined()"));
-        assertTrue(dateDefined instanceof UndefinedComparison);
+        assertTrue(dateDefined instanceof NegationExpression);
+        assertTrue(((NegationExpression) dateDefined).getExpression() instanceof UndefinedComparison);
         Expression selfUndefined = assertDoesNotThrow(() -> createExpression(tester, "self.undefined!isDefined()"));
-        assertTrue(selfUndefined instanceof UndefinedComparison);
+        assertTrue(selfUndefined instanceof NegationExpression);
+        assertTrue(((NegationExpression) selfUndefined).getExpression() instanceof UndefinedComparison);
         Expression stringArithmeticDefined = assertDoesNotThrow(() -> createExpression(tester, "(self.undefined + 'apple')!isDefined()"));
-        assertTrue(stringArithmeticDefined instanceof UndefinedComparison);
+        assertTrue(stringArithmeticDefined instanceof NegationExpression);
+        assertTrue(((NegationExpression) stringArithmeticDefined).getExpression() instanceof UndefinedComparison);
         Expression relationDefined = assertDoesNotThrow(() -> createExpression(tester, "self.t!isDefined()"));
-        assertTrue(relationDefined instanceof UndefinedComparison);
+        assertTrue(relationDefined instanceof NegationExpression);
+        assertTrue(((NegationExpression) relationDefined).getExpression() instanceof UndefinedComparison);
         Expression attributeOfRelationDefined = assertDoesNotThrow(() -> createExpression(tester, "self.t.undefined!isDefined()"));
-        assertTrue(attributeOfRelationDefined instanceof UndefinedComparison);
+        assertTrue(attributeOfRelationDefined instanceof NegationExpression);
+        assertTrue(((NegationExpression) attributeOfRelationDefined).getExpression() instanceof UndefinedComparison);
         Expression relationsAttributeStringArithmeticDefined = assertDoesNotThrow(() -> createExpression(tester, "(self.t.undefined + 'apple')!isDefined()"));
-        assertTrue(relationsAttributeStringArithmeticDefined instanceof UndefinedComparison);
+        assertTrue(relationsAttributeStringArithmeticDefined instanceof NegationExpression);
+        assertTrue(((NegationExpression) relationsAttributeStringArithmeticDefined).getExpression() instanceof UndefinedComparison);
     }
 
 }
