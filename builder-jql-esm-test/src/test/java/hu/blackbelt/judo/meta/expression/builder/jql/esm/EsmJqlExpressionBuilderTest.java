@@ -26,12 +26,13 @@ import hu.blackbelt.judo.meta.esm.structure.Class;
 import hu.blackbelt.judo.meta.esm.structure.*;
 import hu.blackbelt.judo.meta.esm.structure.util.builder.*;
 import hu.blackbelt.judo.meta.esm.type.*;
+import hu.blackbelt.judo.meta.esm.type.util.builder.BooleanTypeBuilder;
 import hu.blackbelt.judo.meta.esm.type.util.builder.StringTypeBuilder;
 import hu.blackbelt.judo.meta.expression.*;
 import hu.blackbelt.judo.meta.expression.builder.jql.JqlExpressionBuildException;
-import hu.blackbelt.judo.meta.expression.logical.NegationExpression;
-import hu.blackbelt.judo.meta.expression.logical.UndefinedComparison;
+import hu.blackbelt.judo.meta.expression.logical.*;
 import hu.blackbelt.judo.meta.expression.numeric.*;
+import hu.blackbelt.judo.meta.expression.operator.LogicalOperator;
 import hu.blackbelt.judo.meta.expression.operator.SequenceOperator;
 import hu.blackbelt.judo.meta.expression.string.*;
 import lombok.extern.slf4j.Slf4j;
@@ -534,11 +535,11 @@ public class EsmJqlExpressionBuilderTest extends AbstractEsmJqlExpressionBuilder
                                                                               .build())
                                              .build();
         tester.getRelations().add(OneWayRelationMemberBuilder.create()
-                                                                .withName("t")
-                                                                .withTarget(tester)
-                                                                .withLower(0).withUpper(1)
-                                                                .withMemberType(MemberType.STORED)
-                                                                .build());
+                                                             .withName("t")
+                                                             .withTarget(tester)
+                                                             .withLower(0).withUpper(1)
+                                                             .withMemberType(MemberType.STORED)
+                                                             .build());
 
         initResources(createTestModel(stringType, tester));
 
@@ -572,6 +573,47 @@ public class EsmJqlExpressionBuilderTest extends AbstractEsmJqlExpressionBuilder
         Expression relationsAttributeStringArithmeticDefined = assertDoesNotThrow(() -> createExpression(tester, "(self.t.undefined + 'apple')!isDefined()"));
         assertTrue(relationsAttributeStringArithmeticDefined instanceof NegationExpression);
         assertTrue(((NegationExpression) relationsAttributeStringArithmeticDefined).getExpression() instanceof UndefinedComparison);
+    }
+
+    @Test
+    public void testBooleanAggregators() {
+        BooleanType booleanType = BooleanTypeBuilder.create().withName("Boolean").build();
+
+        EntityType booler = EntityTypeBuilder.create().withName("Booler")
+                                             .withAttributes(DataMemberBuilder.create()
+                                                                              .withName("b")
+                                                                              .withDataType(booleanType)
+                                                                              .withMemberType(MemberType.STORED)
+                                                                              .build())
+                                             .build();
+
+        initResources(createTestModel(booleanType, booler));
+
+        Expression anyTrue = createExpression("demo::Booler!anyTrue(b | b.b)");
+        assertTrue(anyTrue instanceof Exists);
+
+        Expression allTrue = createExpression("demo::Booler!allTrue(b | b.b)");
+        assertTrue(allTrue instanceof ForAll);
+        LogicalExpression allTrueCondition = ((ForAll) allTrue).getCondition();
+        assertTrue(allTrueCondition instanceof KleeneExpression);
+        LogicalExpression allTrueConditionLeft = ((KleeneExpression) allTrueCondition).getLeft();
+        assertTrue(allTrueConditionLeft instanceof NegationExpression);
+        assertEquals(LogicalOperator.AND, ((KleeneExpression) allTrueCondition).getOperator());
+        assertTrue(((NegationExpression) allTrueConditionLeft).getExpression() instanceof UndefinedComparison);
+
+        Expression anyFalse = createExpression("demo::Booler!anyFalse(b | b.b)");
+        assertTrue(anyFalse instanceof Exists);
+        assertTrue(((Exists) anyFalse).getCondition() instanceof NegationExpression);
+
+        Expression allFalse = createExpression("demo::Booler!allFalse(b | b.b)");
+        assertTrue(allFalse instanceof ForAll);
+        LogicalExpression allFalseCondition = ((ForAll) allFalse).getCondition();
+        assertTrue(allFalseCondition instanceof KleeneExpression);
+        LogicalExpression allFalseConditionLeft = ((KleeneExpression) allFalseCondition).getLeft();
+        assertTrue(allFalseConditionLeft instanceof NegationExpression);
+        assertTrue(((KleeneExpression) allFalseCondition).getRight() instanceof NegationExpression);
+        assertEquals(LogicalOperator.AND, ((KleeneExpression) allFalseCondition).getOperator());
+        assertTrue(((NegationExpression) allFalseConditionLeft).getExpression() instanceof UndefinedComparison);
     }
 
 }
