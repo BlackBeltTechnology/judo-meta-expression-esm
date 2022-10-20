@@ -30,6 +30,7 @@ import hu.blackbelt.judo.meta.esm.type.util.builder.BooleanTypeBuilder;
 import hu.blackbelt.judo.meta.esm.type.util.builder.StringTypeBuilder;
 import hu.blackbelt.judo.meta.expression.*;
 import hu.blackbelt.judo.meta.expression.builder.jql.JqlExpressionBuildException;
+import hu.blackbelt.judo.meta.expression.constant.BooleanConstant;
 import hu.blackbelt.judo.meta.expression.logical.*;
 import hu.blackbelt.judo.meta.expression.numeric.*;
 import hu.blackbelt.judo.meta.expression.operator.LogicalOperator;
@@ -614,6 +615,28 @@ public class EsmJqlExpressionBuilderTest extends AbstractEsmJqlExpressionBuilder
         assertTrue(((KleeneExpression) allFalseCondition).getRight() instanceof NegationExpression);
         assertEquals(LogicalOperator.AND, ((KleeneExpression) allFalseCondition).getOperator());
         assertTrue(((NegationExpression) allFalseConditionLeft).getExpression() instanceof UndefinedComparison);
+    }
+
+    @Test
+    public void testLike() {
+        StringType stringType = StringTypeBuilder.create().withName("String").withMaxLength(255).build();
+        BooleanType booleanType = BooleanTypeBuilder.create().withName("Boolean").build();
+
+        initResources(createTestModel(stringType, booleanType));
+
+        Expression like = createExpression("'str'!like('%')");
+        assertTrue(like instanceof Like);
+        assertTrue(((Like) like).getCaseInsensitive() instanceof BooleanConstant);
+
+        Expression likeWithExact = createExpression("'str'!like('%', 1 == 1)");
+        assertTrue(likeWithExact instanceof Like);
+        assertTrue(((Like) likeWithExact).getCaseInsensitive() instanceof NegationExpression);
+
+        Expression ilike = createExpression("'str'!ilike('%')");
+        assertTrue(ilike instanceof Like);
+        assertTrue(((Like) ilike).getCaseInsensitive() instanceof BooleanConstant);
+
+        assertThrows(IllegalArgumentException.class, () -> createExpression("'str'!ilike('%', true)"));
     }
 
 }
