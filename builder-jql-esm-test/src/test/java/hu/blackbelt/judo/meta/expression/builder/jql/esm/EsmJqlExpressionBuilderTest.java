@@ -636,7 +636,7 @@ public class EsmJqlExpressionBuilderTest extends AbstractEsmJqlExpressionBuilder
         assertTrue(ilike instanceof Like);
         assertTrue(((Like) ilike).getCaseInsensitive() instanceof BooleanConstant);
 
-        assertThrows(IllegalArgumentException.class, () -> createExpression("'str'!ilike('%', true)"));
+        assertThrows(JqlExpressionBuildException.class, () -> createExpression("'str'!ilike('%', true)"));
     }
 
 }
