@@ -406,6 +406,32 @@ public class EsmJqlExpressionBuilderTest extends AbstractEsmJqlExpressionBuilder
     }
 
     @Test
+    public void testTimeCreation() {
+        TimeType timeType = newTimeTypeBuilder().withName("Time").build();
+        initResources(createTestModel(timeType));
+
+        Expression expression = assertDoesNotThrow(() -> createExpression("`11:11`"));
+        assertTrue(expression instanceof TimeConstant);
+        assertEquals(LocalTime.parse("11:11"), ((TimeConstant) expression).getValue());
+
+        Expression expression1 = assertDoesNotThrow(() -> createExpression("`11:11:11`"));
+        assertTrue(expression1 instanceof TimeConstant);
+        assertEquals(LocalTime.parse("11:11:11"), ((TimeConstant) expression1).getValue());
+
+        Expression expression2 = assertDoesNotThrow(() -> createExpression("`11:11:11.111`"));
+        assertTrue(expression2 instanceof TimeConstant);
+        assertEquals(LocalTime.parse("11:11:11.111"), ((TimeConstant) expression2).getValue());
+
+        Expression expression3 = assertDoesNotThrow(() -> createExpression("demo::Time!of(11, 11)"));
+        Expression expression4 = assertDoesNotThrow(() -> createExpression("demo::Time!of(11, 11, 11)"));
+        Expression expression5 = assertDoesNotThrow(() -> createExpression("demo::Time!of(11, 11, 11, 111)"));
+
+        assertThrows(JqlExpressionBuildException.class, () -> createExpression("demo::Time!of()"));
+        assertThrows(JqlExpressionBuildException.class, () -> createExpression("demo::Time!of(11)"));
+        assertThrows(JqlExpressionBuildException.class, () -> createExpression("demo::Time!of(11, 11, 11, 11, 11)"));
+    }
+
+    @Test
     public void testTimestampCreation() {
         TimestampType timestampType = newTimestampTypeBuilder().withName("Timestamp").build();
         DateType dateType = newDateTypeBuilder().withName("Date").build();
@@ -485,32 +511,34 @@ public class EsmJqlExpressionBuilderTest extends AbstractEsmJqlExpressionBuilder
         assertEquals(((TimestampConstant) timestampConstant18).getValue(), OffsetDateTime.parse("2023-03-17T11:11:11.111-01:01").atZoneSameInstant(ZoneOffset.UTC).toLocalDateTime());
 
         Expression timestampFromDate = assertDoesNotThrow(() -> createExpression("demo::Timestamp!of(`2022-09-19`)"));
-        Expression timestampFromDateAndTime = assertDoesNotThrow(() -> createExpression("demo::Timestamp!of(`2022-09-19`, `11:11:11`)"));
-        Expression timestampFromDateAndTimeConstruction = assertDoesNotThrow(() -> createExpression("demo::Timestamp!of(demo::Date!of(2022, 09, 19), demo::Time!of(11, 11, 11))"));
+        Expression timestampFromDateAndTime = assertDoesNotThrow(() -> createExpression("demo::Timestamp!of(`2022-09-19`, `11:11`)"));
+        Expression timestampFromDateAndTime1 = assertDoesNotThrow(() -> createExpression("demo::Timestamp!of(`2022-09-19`, `11:11:11`)"));
+        Expression timestampFromDateAndTime2 = assertDoesNotThrow(() -> createExpression("demo::Timestamp!of(`2022-09-19`, `11:11:11.111`)"));
+        Expression timestampFromDateAndTimeConstruction = assertDoesNotThrow(() -> createExpression("demo::Timestamp!of(demo::Date!of(2022, 09, 19), demo::Time!of(11, 11))"));
+        Expression timestampFromDateAndTimeConstruction1 = assertDoesNotThrow(() -> createExpression("demo::Timestamp!of(demo::Date!of(2022, 09, 19), demo::Time!of(11, 11, 11))"));
+        Expression timestampFromDateAndTimeConstruction2 = assertDoesNotThrow(() -> createExpression("demo::Timestamp!of(demo::Date!of(2022, 09, 19), demo::Time!of(11, 11, 11, 11))"));
         Expression timestampFromIntegers = assertDoesNotThrow(() -> createExpression("demo::Timestamp!of(2022, 9, 19, 11, 11)"));
         Expression timestampFromIntegers1 = assertDoesNotThrow(() -> createExpression("demo::Timestamp!of(2022, 9, 19, 11, 11, 11)"));
+        Expression timestampFromIntegers2 = assertDoesNotThrow(() -> createExpression("demo::Timestamp!of(2022, 9, 19, 11, 11, 11, 11)"));
 
         assertThrows(JqlExpressionBuildException.class, () -> createExpression("demo::Timestamp!of(`11:11:11`)"));
         assertThrows(JqlExpressionBuildException.class, () -> createExpression("demo::Timestamp!of(`11:11:11`, `2022-09-19`)"));
+        assertThrows(JqlExpressionBuildException.class, () -> createExpression("demo::Timestamp!of(2022, 9, 19, 11)"));
+        assertThrows(JqlExpressionBuildException.class, () -> createExpression("demo::Timestamp!of(2022, 9, 19, 11, 11, 11, 11, 11)"));
     }
 
     @Test
     public void testTimestampConversion() {
         TimestampType timestampType = newTimestampTypeBuilder().withName("Timestamp").build();
         DateType dateType = newDateTypeBuilder().withName("Date").build();
-        TimeType timeType = newTimeTypeBuilder().withName("Time").build();
-        initResources(createTestModel(timestampType, dateType, timeType));
+        initResources(createTestModel(timestampType, dateType));
 
         Expression timestampAsMilliseconds = createExpression("demo::Timestamp!of(`2022-09-19`)!asMilliseconds()");
-    }
-
-    @Test
-    public void testTimestampFromMilliseconds() {
-        TimestampType timestampType = newTimestampTypeBuilder().withName("Timestamp").build();
-        NumericType integerType = newNumericTypeBuilder().withName("Integer").withPrecision(15).withScale(0).build();
-        initResources(createTestModel(timestampType, integerType));
-
         Expression timestampFromMilliseconds = createExpression("demo::Timestamp!fromMilliseconds(9999999999)");
+
+        assertThrows(JqlExpressionBuildException.class, () -> createExpression("demo::Timestamp!fromMilliseconds()"));
+        assertThrows(JqlExpressionBuildException.class, () -> createExpression("demo::Timestamp!fromMilliseconds(9999999999, 999999)"));
+        assertThrows(JqlExpressionBuildException.class, () -> createExpression("demo::Date!fromMilliseconds(9999999999)"));
     }
 
     @Test
@@ -587,10 +615,15 @@ public class EsmJqlExpressionBuilderTest extends AbstractEsmJqlExpressionBuilder
     @Test
     public void testTimeConversion() {
         TimeType timeType = newTimeTypeBuilder().withName("Time").build();
-        initResources(createTestModel(timeType));
+        DateType dateType = newDateTypeBuilder().withName("Date").build();
+        initResources(createTestModel(timeType, dateType));
 
-        Expression timeFromSeconds = createExpression("demo::Time!fromSeconds(666)");
-        Expression fromSeconds = createExpression("demo::Time!fromSeconds(666)!asSeconds()");
+        Expression timeAsMilliseconds = createExpression("demo::Time!of(11, 11, 11)!asMilliseconds()");
+        Expression timeFromMilliseconds = createExpression("demo::Time!fromMilliseconds(99999999)");
+
+        assertThrows(JqlExpressionBuildException.class, () -> createExpression("demo::Time!fromMilliseconds()"));
+        assertThrows(JqlExpressionBuildException.class, () -> createExpression("demo::Time!fromMilliseconds(9999999999, 999999)"));
+        assertThrows(JqlExpressionBuildException.class, () -> createExpression("demo::Date!fromMilliseconds(9999999999)"));
     }
 
     @Test
