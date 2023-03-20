@@ -30,17 +30,23 @@ import hu.blackbelt.judo.meta.esm.type.util.builder.BooleanTypeBuilder;
 import hu.blackbelt.judo.meta.esm.type.util.builder.StringTypeBuilder;
 import hu.blackbelt.judo.meta.expression.*;
 import hu.blackbelt.judo.meta.expression.builder.jql.JqlExpressionBuildException;
-import hu.blackbelt.judo.meta.expression.constant.BooleanConstant;
+import hu.blackbelt.judo.meta.expression.constant.*;
+import hu.blackbelt.judo.meta.expression.constant.util.builder.ConstantBuilders;
 import hu.blackbelt.judo.meta.expression.logical.*;
 import hu.blackbelt.judo.meta.expression.numeric.*;
 import hu.blackbelt.judo.meta.expression.operator.LogicalOperator;
 import hu.blackbelt.judo.meta.expression.operator.SequenceOperator;
 import hu.blackbelt.judo.meta.expression.string.*;
+import hu.blackbelt.judo.meta.expression.temporal.*;
+import hu.blackbelt.judo.meta.jql.jqldsl.DateLiteral;
+import hu.blackbelt.judo.meta.jql.runtime.JqlParseException;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 
+import java.math.BigInteger;
+import java.time.*;
 import java.util.*;
 import java.util.Map.Entry;
 import java.util.stream.Stream;
@@ -400,38 +406,139 @@ public class EsmJqlExpressionBuilderTest extends AbstractEsmJqlExpressionBuilder
     }
 
     @Test
+    public void testTimeCreation() {
+        TimeType timeType = newTimeTypeBuilder().withName("Time").build();
+        initResources(createTestModel(timeType));
+
+        Expression expression = assertDoesNotThrow(() -> createExpression("`11:11`"));
+        assertTrue(expression instanceof TimeConstant);
+        assertEquals(LocalTime.parse("11:11"), ((TimeConstant) expression).getValue());
+
+        Expression expression1 = assertDoesNotThrow(() -> createExpression("`11:11:11`"));
+        assertTrue(expression1 instanceof TimeConstant);
+        assertEquals(LocalTime.parse("11:11:11"), ((TimeConstant) expression1).getValue());
+
+        Expression expression2 = assertDoesNotThrow(() -> createExpression("`11:11:11.111`"));
+        assertTrue(expression2 instanceof TimeConstant);
+        assertEquals(LocalTime.parse("11:11:11.111"), ((TimeConstant) expression2).getValue());
+
+        Expression expression3 = assertDoesNotThrow(() -> createExpression("demo::Time!of(11, 11)"));
+        Expression expression4 = assertDoesNotThrow(() -> createExpression("demo::Time!of(11, 11, 11)"));
+        Expression expression5 = assertDoesNotThrow(() -> createExpression("demo::Time!of(11, 11, 11, 111)"));
+
+        assertThrows(JqlExpressionBuildException.class, () -> createExpression("demo::Time!of()"));
+        assertThrows(JqlExpressionBuildException.class, () -> createExpression("demo::Time!of(11)"));
+        assertThrows(JqlExpressionBuildException.class, () -> createExpression("demo::Time!of(11, 11, 11, 11, 11)"));
+    }
+
+    @Test
     public void testTimestampCreation() {
         TimestampType timestampType = newTimestampTypeBuilder().withName("Timestamp").build();
         DateType dateType = newDateTypeBuilder().withName("Date").build();
         TimeType timeType = newTimeTypeBuilder().withName("Time").build();
         initResources(createTestModel(timestampType, dateType, timeType));
 
-        Expression timestampFromDate = createExpression("demo::Timestamp!of(`2022-09-19`)");
-        Expression timestampFromDateAndTime = createExpression("demo::Timestamp!of(`2022-09-19`, `11:11:11`)");
-        Expression timestampFromDateAndTimeConstruction = createExpression("demo::Timestamp!of(demo::Date!of(2022, 09, 19), demo::Time!of(11, 11, 11))");
-        Expression timestampFromIntegers = createExpression("demo::Timestamp!of(2022, 9, 19, 11, 11, 11)");
+        Expression timestampConstant1 = assertDoesNotThrow(() -> createExpression("`2023-03-17T11:11`"));
+        assertTrue(timestampConstant1 instanceof TimestampConstant);
+        assertEquals(((TimestampConstant) timestampConstant1).getValue(), LocalDateTime.parse("2023-03-17T11:11"));
 
-        assertThrows(Exception.class, () -> createExpression("demo::Timestamp!of(`11:11:11`)"));
-        assertThrows(Exception.class, () -> createExpression("demo::Timestamp!of(`11:11:11`, `2022-09-19`)"));
+        Expression timestampConstant2 = assertDoesNotThrow(() -> createExpression("`2023-03-17T11:11Z`"));
+        assertTrue(timestampConstant2 instanceof TimestampConstant);
+        assertEquals(((TimestampConstant) timestampConstant2).getValue(), OffsetDateTime.parse("2023-03-17T11:11Z").atZoneSameInstant(ZoneOffset.UTC).toLocalDateTime());
+
+        Expression timestampConstant3 = assertDoesNotThrow(() -> createExpression("`2023-03-17T11:11+01`"));
+        assertTrue(timestampConstant3 instanceof TimestampConstant);
+        assertEquals(((TimestampConstant) timestampConstant3).getValue(), OffsetDateTime.parse("2023-03-17T11:11+01").atZoneSameInstant(ZoneOffset.UTC).toLocalDateTime());
+
+        Expression timestampConstant4 = assertDoesNotThrow(() -> createExpression("`2023-03-17T11:11-01`"));
+        assertTrue(timestampConstant4 instanceof TimestampConstant);
+        assertEquals(((TimestampConstant) timestampConstant4).getValue(), OffsetDateTime.parse("2023-03-17T11:11-01").atZoneSameInstant(ZoneOffset.UTC).toLocalDateTime());
+
+        Expression timestampConstant5 = assertDoesNotThrow(() -> createExpression("`2023-03-17T11:11+01:01`"));
+        assertTrue(timestampConstant5 instanceof TimestampConstant);
+        assertEquals(((TimestampConstant) timestampConstant5).getValue(), OffsetDateTime.parse("2023-03-17T11:11+01:01").atZoneSameInstant(ZoneOffset.UTC).toLocalDateTime());
+
+        Expression timestampConstant6 = assertDoesNotThrow(() -> createExpression("`2023-03-17T11:11-01:01`"));
+        assertTrue(timestampConstant6 instanceof TimestampConstant);
+        assertEquals(((TimestampConstant) timestampConstant6).getValue(), OffsetDateTime.parse("2023-03-17T11:11-01:01").atZoneSameInstant(ZoneOffset.UTC).toLocalDateTime());
+
+        Expression timestampConstant7 = assertDoesNotThrow(() -> createExpression("`2023-03-17T11:11:11`"));
+        assertTrue(timestampConstant7 instanceof TimestampConstant);
+        assertEquals(((TimestampConstant) timestampConstant7).getValue(), LocalDateTime.parse("2023-03-17T11:11:11"));
+
+        Expression timestampConstant8 = assertDoesNotThrow(() -> createExpression("`2023-03-17T11:11:11Z`"));
+        assertTrue(timestampConstant8 instanceof TimestampConstant);
+        assertEquals(((TimestampConstant) timestampConstant8).getValue(), OffsetDateTime.parse("2023-03-17T11:11:11Z").atZoneSameInstant(ZoneOffset.UTC).toLocalDateTime());
+
+        Expression timestampConstant9 = assertDoesNotThrow(() -> createExpression("`2023-03-17T11:11:11+01`"));
+        assertTrue(timestampConstant9 instanceof TimestampConstant);
+        assertEquals(((TimestampConstant) timestampConstant9).getValue(), OffsetDateTime.parse("2023-03-17T11:11:11+01").atZoneSameInstant(ZoneOffset.UTC).toLocalDateTime());
+
+        Expression timestampConstant10 = assertDoesNotThrow(() -> createExpression("`2023-03-17T11:11:11-01`"));
+        assertTrue(timestampConstant10 instanceof TimestampConstant);
+        assertEquals(((TimestampConstant) timestampConstant10).getValue(), OffsetDateTime.parse("2023-03-17T11:11:11-01").atZoneSameInstant(ZoneOffset.UTC).toLocalDateTime());
+
+        Expression timestampConstant11 = assertDoesNotThrow(() -> createExpression("`2023-03-17T11:11:11+01:01`"));
+        assertTrue(timestampConstant11 instanceof TimestampConstant);
+        assertEquals(((TimestampConstant) timestampConstant11).getValue(), OffsetDateTime.parse("2023-03-17T11:11:11+01:01").atZoneSameInstant(ZoneOffset.UTC).toLocalDateTime());
+
+        Expression timestampConstant12 = assertDoesNotThrow(() -> createExpression("`2023-03-17T11:11:11-01:01`"));
+        assertTrue(timestampConstant12 instanceof TimestampConstant);
+        assertEquals(((TimestampConstant) timestampConstant12).getValue(), OffsetDateTime.parse("2023-03-17T11:11:11-01:01").atZoneSameInstant(ZoneOffset.UTC).toLocalDateTime());
+
+        Expression timestampConstant13 = assertDoesNotThrow(() -> createExpression("`2023-03-17T11:11:11.111`"));
+        assertTrue(timestampConstant13 instanceof TimestampConstant);
+        assertEquals(((TimestampConstant) timestampConstant13).getValue(), LocalDateTime.parse("2023-03-17T11:11:11.111"));
+
+        Expression timestampConstant14 = assertDoesNotThrow(() -> createExpression("`2023-03-17T11:11:11.111Z`"));
+        assertTrue(timestampConstant14 instanceof TimestampConstant);
+        assertEquals(((TimestampConstant) timestampConstant14).getValue(), OffsetDateTime.parse("2023-03-17T11:11:11.111Z").atZoneSameInstant(ZoneOffset.UTC).toLocalDateTime());
+
+        Expression timestampConstant15 = assertDoesNotThrow(() -> createExpression("`2023-03-17T11:11:11.111+01`"));
+        assertTrue(timestampConstant15 instanceof TimestampConstant);
+        assertEquals(((TimestampConstant) timestampConstant15).getValue(), OffsetDateTime.parse("2023-03-17T11:11:11.111+01").atZoneSameInstant(ZoneOffset.UTC).toLocalDateTime());
+
+        Expression timestampConstant16 = assertDoesNotThrow(() -> createExpression("`2023-03-17T11:11:11.111-01`"));
+        assertTrue(timestampConstant16 instanceof TimestampConstant);
+        assertEquals(((TimestampConstant) timestampConstant16).getValue(), OffsetDateTime.parse("2023-03-17T11:11:11.111-01").atZoneSameInstant(ZoneOffset.UTC).toLocalDateTime());
+
+        Expression timestampConstant17 = assertDoesNotThrow(() -> createExpression("`2023-03-17T11:11:11.111+01:01`"));
+        assertTrue(timestampConstant17 instanceof TimestampConstant);
+        assertEquals(((TimestampConstant) timestampConstant17).getValue(), OffsetDateTime.parse("2023-03-17T11:11:11.111+01:01").atZoneSameInstant(ZoneOffset.UTC).toLocalDateTime());
+
+        Expression timestampConstant18 = assertDoesNotThrow(() -> createExpression("`2023-03-17T11:11:11.111-01:01`"));
+        assertTrue(timestampConstant18 instanceof TimestampConstant);
+        assertEquals(((TimestampConstant) timestampConstant18).getValue(), OffsetDateTime.parse("2023-03-17T11:11:11.111-01:01").atZoneSameInstant(ZoneOffset.UTC).toLocalDateTime());
+
+        Expression timestampFromDate = assertDoesNotThrow(() -> createExpression("demo::Timestamp!of(`2022-09-19`)"));
+        Expression timestampFromDateAndTime = assertDoesNotThrow(() -> createExpression("demo::Timestamp!of(`2022-09-19`, `11:11`)"));
+        Expression timestampFromDateAndTime1 = assertDoesNotThrow(() -> createExpression("demo::Timestamp!of(`2022-09-19`, `11:11:11`)"));
+        Expression timestampFromDateAndTime2 = assertDoesNotThrow(() -> createExpression("demo::Timestamp!of(`2022-09-19`, `11:11:11.111`)"));
+        Expression timestampFromDateAndTimeConstruction = assertDoesNotThrow(() -> createExpression("demo::Timestamp!of(demo::Date!of(2022, 09, 19), demo::Time!of(11, 11))"));
+        Expression timestampFromDateAndTimeConstruction1 = assertDoesNotThrow(() -> createExpression("demo::Timestamp!of(demo::Date!of(2022, 09, 19), demo::Time!of(11, 11, 11))"));
+        Expression timestampFromDateAndTimeConstruction2 = assertDoesNotThrow(() -> createExpression("demo::Timestamp!of(demo::Date!of(2022, 09, 19), demo::Time!of(11, 11, 11, 11))"));
+        Expression timestampFromIntegers = assertDoesNotThrow(() -> createExpression("demo::Timestamp!of(2022, 9, 19, 11, 11)"));
+        Expression timestampFromIntegers1 = assertDoesNotThrow(() -> createExpression("demo::Timestamp!of(2022, 9, 19, 11, 11, 11)"));
+        Expression timestampFromIntegers2 = assertDoesNotThrow(() -> createExpression("demo::Timestamp!of(2022, 9, 19, 11, 11, 11, 11)"));
+
+        assertThrows(JqlExpressionBuildException.class, () -> createExpression("demo::Timestamp!of(`11:11:11`)"));
+        assertThrows(JqlExpressionBuildException.class, () -> createExpression("demo::Timestamp!of(`11:11:11`, `2022-09-19`)"));
+        assertThrows(JqlExpressionBuildException.class, () -> createExpression("demo::Timestamp!of(2022, 9, 19, 11)"));
+        assertThrows(JqlExpressionBuildException.class, () -> createExpression("demo::Timestamp!of(2022, 9, 19, 11, 11, 11, 11, 11)"));
     }
 
     @Test
     public void testTimestampConversion() {
         TimestampType timestampType = newTimestampTypeBuilder().withName("Timestamp").build();
         DateType dateType = newDateTypeBuilder().withName("Date").build();
-        TimeType timeType = newTimeTypeBuilder().withName("Time").build();
-        initResources(createTestModel(timestampType, dateType, timeType));
+        initResources(createTestModel(timestampType, dateType));
 
         Expression timestampAsMilliseconds = createExpression("demo::Timestamp!of(`2022-09-19`)!asMilliseconds()");
-    }
-
-    @Test
-    public void testTimestampFromMilliseconds() {
-        TimestampType timestampType = newTimestampTypeBuilder().withName("Timestamp").build();
-        NumericType integerType = newNumericTypeBuilder().withName("Integer").withPrecision(15).withScale(0).build();
-        initResources(createTestModel(timestampType, integerType));
-
         Expression timestampFromMilliseconds = createExpression("demo::Timestamp!fromMilliseconds(9999999999)");
+
+        assertThrows(JqlExpressionBuildException.class, () -> createExpression("demo::Timestamp!fromMilliseconds()"));
+        assertThrows(JqlExpressionBuildException.class, () -> createExpression("demo::Timestamp!fromMilliseconds(9999999999, 999999)"));
+        assertThrows(JqlExpressionBuildException.class, () -> createExpression("demo::Date!fromMilliseconds(9999999999)"));
     }
 
     @Test
@@ -508,10 +615,15 @@ public class EsmJqlExpressionBuilderTest extends AbstractEsmJqlExpressionBuilder
     @Test
     public void testTimeConversion() {
         TimeType timeType = newTimeTypeBuilder().withName("Time").build();
-        initResources(createTestModel(timeType));
+        DateType dateType = newDateTypeBuilder().withName("Date").build();
+        initResources(createTestModel(timeType, dateType));
 
-        Expression timeFromSeconds = createExpression("demo::Time!fromSeconds(666)");
-        Expression fromSeconds = createExpression("demo::Time!fromSeconds(666)!asSeconds()");
+        Expression timeAsMilliseconds = createExpression("demo::Time!of(11, 11, 11)!asMilliseconds()");
+        Expression timeFromMilliseconds = createExpression("demo::Time!fromMilliseconds(99999999)");
+
+        assertThrows(JqlExpressionBuildException.class, () -> createExpression("demo::Time!fromMilliseconds()"));
+        assertThrows(JqlExpressionBuildException.class, () -> createExpression("demo::Time!fromMilliseconds(9999999999, 999999)"));
+        assertThrows(JqlExpressionBuildException.class, () -> createExpression("demo::Date!fromMilliseconds(9999999999)"));
     }
 
     @Test
