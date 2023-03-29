@@ -758,11 +758,11 @@ public class EsmJqlExpressionBuilderTest extends AbstractEsmJqlExpressionBuilder
         initResources(createTestModel(string, numeric, date, time, timestamp, booleanType));
 
         assertDoesNotThrow(() -> createExpression("true ? 't' : 'f'"));
-        assertDoesNotThrow(() -> createExpression("true ? 1 : 0"));;
-        assertDoesNotThrow(() -> createExpression("true ? `2023-03-28` : `2023-03-29`"));;
-        assertDoesNotThrow(() -> createExpression("true ? `11:11` : `11:11:11.111`"));;
-        assertDoesNotThrow(() -> createExpression("true ? `2023-03-28T11:11` : `2023-03-29T11:11:11.111`"));;
-        assertDoesNotThrow(() -> createExpression("true ? true : false"));;
+        assertDoesNotThrow(() -> createExpression("true ? 1 : 0"));
+        assertDoesNotThrow(() -> createExpression("true ? `2023-03-28` : `2023-03-29`"));
+        assertDoesNotThrow(() -> createExpression("true ? `11:11` : `11:11:11.111`"));
+        assertDoesNotThrow(() -> createExpression("true ? `2023-03-28T11:11` : `2023-03-29T11:11:11.111`"));
+        assertDoesNotThrow(() -> createExpression("true ? true : false"));
     }
 
     @Test
@@ -775,7 +775,7 @@ public class EsmJqlExpressionBuilderTest extends AbstractEsmJqlExpressionBuilder
 
         initResources(createTestModel(enumerationType));
 
-        assertDoesNotThrow(() -> createExpression("true ? demo::TestEnum#TestLiteral1 : demo::TestEnum#TestLiteral2"));;
+        assertDoesNotThrow(() -> createExpression("true ? demo::TestEnum#TestLiteral1 : demo::TestEnum#TestLiteral2"));
     }
 
 }
