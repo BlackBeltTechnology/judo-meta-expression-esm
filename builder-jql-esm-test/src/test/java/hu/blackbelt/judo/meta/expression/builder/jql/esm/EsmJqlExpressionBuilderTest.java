@@ -20,6 +20,7 @@ package hu.blackbelt.judo.meta.expression.builder.jql.esm;
  * #L%
  */
 
+import hu.blackbelt.judo.meta.esm.measure.DurationType;
 import hu.blackbelt.judo.meta.esm.measure.MeasuredType;
 import hu.blackbelt.judo.meta.esm.namespace.Package;
 import hu.blackbelt.judo.meta.esm.structure.Class;
@@ -743,6 +744,38 @@ public class EsmJqlExpressionBuilderTest extends AbstractEsmJqlExpressionBuilder
         Expression ilike = createExpression("'str'!ilike('%')");
         assertTrue(ilike instanceof Like);
         assertTrue(((Like) ilike).isCaseInsensitive());
+    }
+
+    @Test
+    public void testTernaryWithPrimitives() {
+        StringType string = newStringTypeBuilder().withName("String").withMaxLength(255).build();
+        NumericType numeric = newNumericTypeBuilder().withName("Numeric").withPrecision(10).withScale(0).build();
+        DateType date = newDateTypeBuilder().withName("Date").build();
+        TimeType time = newTimeTypeBuilder().withName("Time").withBaseUnit(DurationType.MILLISECOND).build();
+        TimestampType timestamp = newTimestampTypeBuilder().withName("Timestamp").withBaseUnit(DurationType.MILLISECOND).build();
+        BooleanType booleanType = newBooleanTypeBuilder().withName("Boolean").build();
+
+        initResources(createTestModel(string, numeric, date, time, timestamp, booleanType));
+
+        assertDoesNotThrow(() -> createExpression("true ? 't' : 'f'"));
+        assertDoesNotThrow(() -> createExpression("true ? 1 : 0"));
+        assertDoesNotThrow(() -> createExpression("true ? `2023-03-28` : `2023-03-29`"));
+        assertDoesNotThrow(() -> createExpression("true ? `11:11` : `11:11:11.111`"));
+        assertDoesNotThrow(() -> createExpression("true ? `2023-03-28T11:11` : `2023-03-29T11:11:11.111`"));
+        assertDoesNotThrow(() -> createExpression("true ? true : false"));
+    }
+
+    @Test
+    public void testTernaryWithEnum() {
+        EnumerationType enumerationType =
+                newEnumerationTypeBuilder().withName("TestEnum")
+                                           .withMembers(newEnumerationMemberBuilder().withName("TestLiteral1").withOrdinal(1).build(),
+                                                        newEnumerationMemberBuilder().withName("TestLiteral2").withOrdinal(2).build())
+                                           .build();
+
+        initResources(createTestModel(enumerationType));
+
+        assertDoesNotThrow(() -> createExpression("true ? demo::TestEnum#TestLiteral1 : demo::TestEnum#TestLiteral2"));
     }
 
 }
