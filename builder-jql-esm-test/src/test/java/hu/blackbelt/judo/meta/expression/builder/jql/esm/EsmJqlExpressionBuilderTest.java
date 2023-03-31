@@ -35,8 +35,7 @@ import hu.blackbelt.judo.meta.expression.constant.*;
 import hu.blackbelt.judo.meta.expression.constant.util.builder.ConstantBuilders;
 import hu.blackbelt.judo.meta.expression.logical.*;
 import hu.blackbelt.judo.meta.expression.numeric.*;
-import hu.blackbelt.judo.meta.expression.operator.LogicalOperator;
-import hu.blackbelt.judo.meta.expression.operator.SequenceOperator;
+import hu.blackbelt.judo.meta.expression.operator.*;
 import hu.blackbelt.judo.meta.expression.string.*;
 import hu.blackbelt.judo.meta.expression.temporal.*;
 import hu.blackbelt.judo.meta.jql.jqldsl.DateLiteral;
@@ -776,6 +775,41 @@ public class EsmJqlExpressionBuilderTest extends AbstractEsmJqlExpressionBuilder
         initResources(createTestModel(enumerationType));
 
         assertDoesNotThrow(() -> createExpression("true ? demo::TestEnum#TestLiteral1 : demo::TestEnum#TestLiteral2"));
+    }
+
+    @Test
+    public void testEnumOperators() {
+        EnumerationType enumerationType =
+                newEnumerationTypeBuilder().withName("TestEnum")
+                                           .withMembers(newEnumerationMemberBuilder().withName("TestLiteral1").withOrdinal(1).build(),
+                                                        newEnumerationMemberBuilder().withName("TestLiteral2").withOrdinal(2).build())
+                                           .build();
+
+        initResources(createTestModel(enumerationType));
+
+        Expression expression = assertDoesNotThrow(() -> createExpression("demo::TestEnum#TestLiteral1 < demo::TestEnum#TestLiteral2"));
+        assertTrue(expression instanceof EnumerationComparison);
+        assertEquals(EnumerationComparator.LESS_THAN, ((EnumerationComparison) expression).getOperator());
+
+        Expression expression1 = assertDoesNotThrow(() -> createExpression("demo::TestEnum#TestLiteral1 > demo::TestEnum#TestLiteral2"));
+        assertTrue(expression1 instanceof EnumerationComparison);
+        assertEquals(EnumerationComparator.GREATER_THAN, ((EnumerationComparison) expression1).getOperator());
+
+        Expression expression2 = assertDoesNotThrow(() -> createExpression("demo::TestEnum#TestLiteral1 <= demo::TestEnum#TestLiteral2"));
+        assertTrue(expression2 instanceof EnumerationComparison);
+        assertEquals(EnumerationComparator.LESS_OR_EQUAL, ((EnumerationComparison) expression2).getOperator());
+
+        Expression expression3 = assertDoesNotThrow(() -> createExpression("demo::TestEnum#TestLiteral1 >= demo::TestEnum#TestLiteral2"));
+        assertTrue(expression3 instanceof EnumerationComparison);
+        assertEquals(EnumerationComparator.GREATER_OR_EQUAL, ((EnumerationComparison) expression3).getOperator());
+
+        Expression expression4 = assertDoesNotThrow(() -> createExpression("demo::TestEnum#TestLiteral1 == demo::TestEnum#TestLiteral2"));
+        assertTrue(expression4 instanceof EnumerationComparison);
+        assertEquals(EnumerationComparator.EQUAL, ((EnumerationComparison) expression4).getOperator());
+
+        Expression expression5 = assertDoesNotThrow(() -> createExpression("demo::TestEnum#TestLiteral1 != demo::TestEnum#TestLiteral2"));
+        assertTrue(expression5 instanceof EnumerationComparison);
+        assertEquals(EnumerationComparator.NOT_EQUAL, ((EnumerationComparison) expression5).getOperator());
     }
 
 }
