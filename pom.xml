@@ -92,7 +92,7 @@
         <pax-exam-version>4.13.4</pax-exam-version>
 
         <judo-meta-expression-version>1.0.5.20230331_085629_d1784f31_develop</judo-meta-expression-version>
-        <judo-meta-esm-version>1.2.0.20230418_101342_d449c036_feature_JNG_4762_AddChecksumRegeneration</judo-meta-esm-version>
+        <judo-meta-esm-version>1.2.0.20230420_040821_3e975c74_develop</judo-meta-esm-version>
         <judo-meta-jql-version>1.0.4.20230324_114617_9ab032bf_develop</judo-meta-jql-version>
         <judo-meta-measure-version>1.0.2.20230310_041354_f9e5d334_develop</judo-meta-measure-version>
 
