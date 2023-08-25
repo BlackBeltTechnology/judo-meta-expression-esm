@@ -23,7 +23,7 @@ package hu.blackbelt.judo.meta.expression.builder.jql.esm;
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ImmutableMap;
 import hu.blackbelt.epsilon.runtime.execution.ExecutionContext;
-import hu.blackbelt.epsilon.runtime.execution.api.Log;
+import org.slf4j.Logger;
 import hu.blackbelt.epsilon.runtime.execution.api.ModelContext;
 import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
 import hu.blackbelt.judo.meta.esm.measure.*;
@@ -131,7 +131,7 @@ public class AbstractEsmJqlExpressionBuilderTest {
 
     @AfterEach
     void tearDown(final TestInfo testInfo) throws Exception {
-        try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
+        try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
             validateExpressions(expressionModelResourceSupport.getResource(), bufferedLog);
         }
         expressionModelResourceSupport.saveExpression(expressionSaveArgumentsBuilder()
@@ -147,7 +147,7 @@ public class AbstractEsmJqlExpressionBuilderTest {
         esmModelResourceSupport = null;
     }
 
-    private void validateExpressions(final Resource expressionResource, Log log) throws Exception {
+    private void validateExpressions(final Resource expressionResource, Logger log) throws Exception {
         final List<ModelContext> modelContexts = Arrays.asList(
                 wrappedEmfModelContextBuilder()
                         .log(log)

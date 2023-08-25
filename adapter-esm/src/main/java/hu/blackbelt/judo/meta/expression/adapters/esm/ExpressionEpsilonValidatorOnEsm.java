@@ -21,7 +21,7 @@ package hu.blackbelt.judo.meta.expression.adapters.esm;
  */
 
 import hu.blackbelt.epsilon.runtime.execution.ExecutionContext;
-import hu.blackbelt.epsilon.runtime.execution.api.Log;
+import org.slf4j.Logger;
 import hu.blackbelt.epsilon.runtime.execution.exceptions.ScriptExecutionException;
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
 import hu.blackbelt.judo.meta.expression.runtime.ExpressionEpsilonValidator;
@@ -43,12 +43,12 @@ import static java.util.Collections.emptyList;
 
 public class ExpressionEpsilonValidatorOnEsm extends ExpressionEpsilonValidator {
 
-    public static void validateExpressionOnEsm(Log log, EsmModel esmModel, ExpressionModel expressionModel, URI scriptRoot)
+    public static void validateExpressionOnEsm(Logger log, EsmModel esmModel, ExpressionModel expressionModel, URI scriptRoot)
             throws ScriptExecutionException, URISyntaxException {
         validateExpressionOnEsm(log, esmModel, expressionModel, scriptRoot, emptyList(), emptyList());
     }
 
-    public static void validateExpressionOnEsm(Log log, EsmModel esmModel, ExpressionModel expressionModel, URI scriptRoot,
+    public static void validateExpressionOnEsm(Logger log, EsmModel esmModel, ExpressionModel expressionModel, URI scriptRoot,
                                                Collection<String> expectedErrors, Collection<String> expectedWarnings)
             throws ScriptExecutionException, URISyntaxException {
 
