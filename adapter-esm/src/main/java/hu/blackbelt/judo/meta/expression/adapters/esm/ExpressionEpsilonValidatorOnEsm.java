@@ -66,18 +66,21 @@ public class ExpressionEpsilonValidatorOnEsm extends ExpressionEpsilonValidator 
                                 .name("ESM")
                                 .resource(esmModel.getResource())
                                 .validateModel(false)
+                                .useCache(true)
                                 .build(),
                         wrappedEmfModelContextBuilder()
                                 .log(log)
                                 .name("MEASURES")
                                 .resource(esmModel.getResource())
                                 .validateModel(false)
+                                .useCache(true)
                                 .build(),
                         wrappedEmfModelContextBuilder()
                                 .log(log)
                                 .name("EXPR")
                                 .resource(expressionModel.getResource())
                                 .validateModel(false)
+                                .useCache(true)
                                 .build()))
                 .injectContexts(injections)
                 .build();
