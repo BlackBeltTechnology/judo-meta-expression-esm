@@ -66,18 +66,21 @@ public class ExpressionEpsilonValidatorOnEsm extends ExpressionEpsilonValidator 
                                 .name("ESM")
                                 .resource(esmModel.getResource())
                                 .validateModel(false)
+                                .useCache(true)
                                 .build(),
                         wrappedEmfModelContextBuilder()
                                 .log(log)
                                 .name("MEASURES")
                                 .resource(esmModel.getResource())
                                 .validateModel(false)
+                                .useCache(true)
                                 .build(),
                         wrappedEmfModelContextBuilder()
                                 .log(log)
                                 .name("EXPR")
                                 .resource(expressionModel.getResource())
                                 .validateModel(false)
+                                .useCache(true)
                                 .build()))
                 .injectContexts(injections)
                 .build();
@@ -89,6 +92,8 @@ public class ExpressionEpsilonValidatorOnEsm extends ExpressionEpsilonValidator 
             // Transformation script
             executionContext
                     .executeProgram(evlExecutionContextBuilder().source(UriUtil.resolve("expression.evl", scriptRoot))
+                            // TODO: https://github.com/eclipse/epsilon/issues/133
+                            .parallel(false)
                             .expectedErrors(expectedErrors).expectedWarnings(expectedWarnings).build());
 
         } finally {
