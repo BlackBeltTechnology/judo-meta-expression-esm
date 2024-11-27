@@ -51,6 +51,13 @@ public class ExpressionEpsilonValidatorOnEsm extends ExpressionEpsilonValidator 
     public static void validateExpressionOnEsm(Logger log, EsmModel esmModel, ExpressionModel expressionModel, URI scriptRoot,
                                                Collection<String> expectedErrors, Collection<String> expectedWarnings)
             throws ScriptExecutionException, URISyntaxException {
+        validateExpressionOnEsm(log, esmModel, expressionModel, scriptRoot, expectedErrors, expectedWarnings, false);
+
+    }
+
+        public static void validateExpressionOnEsm(Logger log, EsmModel esmModel, ExpressionModel expressionModel, URI scriptRoot,
+                                               Collection<String> expectedErrors, Collection<String> expectedWarnings, Boolean useCache)
+            throws ScriptExecutionException, URISyntaxException {
 
         final Map<String, Object> injections = new HashMap<>();
         injections.put("evaluator", new ExpressionEvaluator());
@@ -66,18 +73,21 @@ public class ExpressionEpsilonValidatorOnEsm extends ExpressionEpsilonValidator 
                                 .name("ESM")
                                 .resource(esmModel.getResource())
                                 .validateModel(false)
+                                .useCache(useCache)
                                 .build(),
                         wrappedEmfModelContextBuilder()
                                 .log(log)
                                 .name("MEASURES")
                                 .resource(esmModel.getResource())
                                 .validateModel(false)
+                                .useCache(useCache)
                                 .build(),
                         wrappedEmfModelContextBuilder()
                                 .log(log)
                                 .name("EXPR")
                                 .resource(expressionModel.getResource())
                                 .validateModel(false)
+                                .useCache(useCache)
                                 .build()))
                 .injectContexts(injections)
                 .build();
@@ -89,6 +99,7 @@ public class ExpressionEpsilonValidatorOnEsm extends ExpressionEpsilonValidator 
             // Transformation script
             executionContext
                     .executeProgram(evlExecutionContextBuilder().source(UriUtil.resolve("expression.evl", scriptRoot))
+                            .parallel(true)
                             .expectedErrors(expectedErrors).expectedWarnings(expectedWarnings).build());
 
         } finally {
