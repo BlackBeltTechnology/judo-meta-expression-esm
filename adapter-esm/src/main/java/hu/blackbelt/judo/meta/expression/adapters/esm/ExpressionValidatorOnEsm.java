@@ -20,7 +20,6 @@ package hu.blackbelt.judo.meta.expression.adapters.esm;
  * #L%
  */
 
-import hu.blackbelt.judo.meta.expression.runtime.ExpressionValidator;
 import hu.blackbelt.judo.meta.expression.runtime.ExpressionValidationException;
 import org.slf4j.Logger;
 import hu.blackbelt.judo.meta.esm.runtime.EsmModel;
@@ -41,57 +40,7 @@ public class ExpressionValidatorOnEsm {
     public static void validateExpressionOnEsm(Logger log, EsmModel esmModel, ExpressionModel expressionModel,
                                                Collection<String> expectedErrors, Collection<String> expectedWarnings)
             throws ExpressionValidationException {
-        validateExpression(log, expressionModel, new EsmModelAdapter(esmModel.getResourceSet(), esmModel.getResourceSet()), expectedErrors, expectedWarnings);
-
-//        final Map<String, Object> injections = new HashMap<>();
-//        injections.put("evaluator", new ExpressionEvaluator());
-//        injections.put("modelAdapter", new EsmModelAdapter(esmModel.getResourceSet(), esmModel.getResourceSet()));
-//
-//        ExecutionContext executionContext = executionContextBuilder()
-//                .log(log)
-//                .resourceSet(esmModel.getResourceSet())
-//                .metaModels(emptyList())
-//                .modelContexts(Arrays.asList(
-//                        wrappedEmfModelContextBuilder()
-//                                .log(log)
-//                                .name("ESM")
-//                                .resource(esmModel.getResource())
-//                                .validateModel(false)
-//                                .useCache(useCache)
-//                                .build(),
-//                        wrappedEmfModelContextBuilder()
-//                                .log(log)
-//                                .name("MEASURES")
-//                                .resource(esmModel.getResource())
-//                                .validateModel(false)
-//                                .useCache(useCache)
-//                                .build(),
-//                        wrappedEmfModelContextBuilder()
-//                                .log(log)
-//                                .name("EXPR")
-//                                .resource(expressionModel.getResource())
-//                                .validateModel(false)
-//                                .useCache(useCache)
-//                                .build()))
-//                .injectContexts(injections)
-//                .build();
-//
-//        try {
-//            // run the model / metadata loading
-//            executionContext.load();
-//
-//            // Transformation script
-//            executionContext
-//                    .executeProgram(evlExecutionContextBuilder().source(UriUtil.resolve("expression.evl", scriptRoot))
-//                            .parallel(true)
-//                            .expectedErrors(expectedErrors).expectedWarnings(expectedWarnings).build());
-//
-//        } finally {
-//            executionContext.commit();
-//            try {
-//                executionContext.close();
-//            } catch (Exception e) {
-//            }
-//        }
+        validateExpression(log, expressionModel, new EsmModelAdapter(esmModel.getResourceSet(), esmModel.getResourceSet()),
+                "ESM", esmModel.getResource(), "MEASURE", esmModel.getResource(), expectedErrors, expectedWarnings);
     }
 }
