@@ -40,7 +40,7 @@ import hu.blackbelt.judo.meta.expression.adapters.esm.EsmModelAdapter;
 import hu.blackbelt.judo.meta.expression.builder.jql.CreateExpressionArguments;
 import hu.blackbelt.judo.meta.expression.builder.jql.JqlExpressionBuilder;
 import hu.blackbelt.judo.meta.expression.esm.EsmTestModelCreator;
-import hu.blackbelt.judo.meta.expression.runtime.ExpressionEpsilonValidator;
+import hu.blackbelt.judo.meta.expression.runtime.ExpressionScriptUriProvider;
 import hu.blackbelt.judo.meta.expression.runtime.ExpressionEvaluator;
 import hu.blackbelt.judo.meta.expression.support.ExpressionModelResourceSupport;
 import hu.blackbelt.judo.meta.measure.support.MeasureModelResourceSupport;
@@ -187,7 +187,7 @@ public class AbstractEsmJqlExpressionBuilderTest {
         // Validation script
         executionContext.executeProgram(
                 evlExecutionContextBuilder()
-                        .source(UriUtil.resolve("expression.evl", ExpressionEpsilonValidator.calculateExpressionValidationScriptURI()))
+                        .source(UriUtil.resolve("expression.evl", ExpressionScriptUriProvider.calculateExpressionValidationScriptURI()))
 //                        .source(new File("../model/src/main/epsilon/validations/expression.evl").toURI())
                         .expectedErrors(Collections.emptyList())
                         .expectedWarnings(Collections.emptyList())
