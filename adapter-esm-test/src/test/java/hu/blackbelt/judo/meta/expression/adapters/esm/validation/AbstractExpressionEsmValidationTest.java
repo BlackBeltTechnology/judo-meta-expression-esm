@@ -244,7 +244,7 @@ public abstract class AbstractExpressionEsmValidationTest {
                 "validateExpression",
                 Logger.class,
                 ExpressionModel.class,
-                Object.class, // ModelAdapter
+                ModelAdapter.class,
                 Collection.class,
                 Collection.class,
                 boolean.class
