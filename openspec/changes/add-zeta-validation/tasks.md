@@ -42,11 +42,19 @@
 - [x] 6.3 Convert PlantUML diagrams to Mermaid (if any)
 - [x] 6.4 Delete original `.adoc` files after conversion
 
-## 7. Final Verification
+## 7. OSGi/Karaf Integration Tests
 
-- [x] 7.1 Run full build: `./mvnw clean install`
-- [x] 7.2 Verify dual validation tests pass for both EVL and Java (JAVA tests skipped pending release)
-- [x] 7.3 Run performance test and verify reasonable results
+- [x] 7.1 Add epsilon-runtime feature to osgi-itest test-features.xml
+- [x] 7.2 Add Zeta validation test to ExpressionWithESMAdapterBundleITest
+- [x] 7.3 Use reflection for graceful handling when ExpressionZetaValidator not available
+- [x] 7.4 Fix measure model to include all units used by test expressions (kg, cm, m)
+- [x] 7.5 Verify OSGi tests pass
+
+## 8. Final Verification
+
+- [x] 8.1 Run full build: `./mvnw clean install`
+- [x] 8.2 Verify dual validation tests pass for both EVL and Java (JAVA tests skipped pending release)
+- [x] 8.3 Run performance test and verify reasonable results
 
 ## Notes
 

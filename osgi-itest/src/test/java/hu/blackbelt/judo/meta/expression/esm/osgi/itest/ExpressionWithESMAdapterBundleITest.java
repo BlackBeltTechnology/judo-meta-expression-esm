@@ -20,6 +20,7 @@ package hu.blackbelt.judo.meta.expression.esm.osgi.itest;
  * #L%
  */
 
+import hu.blackbelt.judo.meta.expression.adapters.ModelAdapter;
 import hu.blackbelt.judo.meta.expression.adapters.esm.EsmModelAdapter;
 import hu.blackbelt.judo.meta.expression.operator.DecimalOperator;
 import hu.blackbelt.judo.meta.expression.runtime.ExpressionModel;
@@ -187,8 +188,9 @@ public class ExpressionWithESMAdapterBundleITest {
     }
 
     private Model createMeasureModel() {
-        Measure mass = new EsmTestModelCreator.MeasureCreator("Mass").withUnit("mg").create();
-        Measure length = new EsmTestModelCreator.MeasureCreator("Length").withUnit("m").create();
+        Measure mass = new EsmTestModelCreator.MeasureCreator("Mass").withUnit("kg").create();
+        measureMap.put("Mass", mass);
+        Measure length = new EsmTestModelCreator.MeasureCreator("Length").withUnit("m").withUnit("cm").create();
         measureMap.put("Length", length);
         Measure time = new EsmTestModelCreator.MeasureCreator("Time").withDurationUnit("s", DurationType.SECOND).create();
         measureMap.put("Time", time);
@@ -262,7 +264,7 @@ public class ExpressionWithESMAdapterBundleITest {
                     "validateExpression",
                     org.slf4j.Logger.class,
                     ExpressionModel.class,
-                    Object.class, // ModelAdapter
+                    ModelAdapter.class,
                     Collection.class,
                     Collection.class,
                     boolean.class
@@ -291,24 +293,28 @@ public class ExpressionWithESMAdapterBundleITest {
 
     public void populateExpressionModel(ExpressionModel expressionModel) {
         ExpressionModelResourceSupport expressionModelResourceSupport = expressionModel.getExpressionModelResourceSupport();
+        // Valid: 1[kg] + 2[kg] - adding same measure
         expressionModelResourceSupport.addContent(newDecimalArithmeticExpressionBuilder()
                 .withLeft(newMeasuredDecimalBuilder().withValue(BigDecimal.ONE).withUnitName("kg").build())
                 .withOperator(DecimalOperator.ADD)
-                .withRight(newDecimalConstantBuilder().withValue(BigDecimal.TEN).build())
+                .withRight(newMeasuredDecimalBuilder().withValue(BigDecimal.valueOf(2)).withUnitName("kg").build())
                 .build());
 
+        // Valid: 1[kg] * 10 - measured times dimensionless
         expressionModelResourceSupport.addContent(newDecimalArithmeticExpressionBuilder()
                 .withLeft(newMeasuredDecimalBuilder().withValue(BigDecimal.ONE).withUnitName("kg").build())
                 .withOperator(DecimalOperator.MULTIPLY)
                 .withRight(newDecimalConstantBuilder().withValue(BigDecimal.TEN).build())
                 .build());
 
+        // Valid: 1[cm] + 10[m] - adding same measure (Length) with different units
         expressionModelResourceSupport.addContent(newDecimalArithmeticExpressionBuilder()
                 .withLeft(newMeasuredDecimalBuilder().withValue(BigDecimal.ONE).withUnitName("cm").build())
                 .withOperator(DecimalOperator.ADD)
                 .withRight(newMeasuredDecimalBuilder().withValue(BigDecimal.TEN).withUnitName("m").build())
                 .build());
 
+        // Valid: 1 + 10 - dimensionless addition
         expressionModelResourceSupport.addContent(newDecimalArithmeticExpressionBuilder()
                 .withLeft(newDecimalConstantBuilder().withValue(BigDecimal.ONE).build())
                 .withOperator(DecimalOperator.ADD)
