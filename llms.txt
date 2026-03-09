@@ -1,0 +1,53 @@
+# JUDO Expression ESM Adapter
+
+> Bridges the JUDO Expression metamodel with the Editor Specific Model (ESM) metamodel, enabling expression evaluation and validation over ESM-based models.
+
+Key facts:
+- Java 21, Maven 3.9.4+ with Tycho 4.0.13 for Eclipse/OSGi plugin builds
+- Multi-module project with 7 modules (1 core plugin, 3 test modules, 2 Eclipse features, 1 site)
+- Eclipse Modeling Framework (EMF) 2.21+, Xtext/Xtend 2.39.0, OSGi, Lombok
+- Depends on JUDO metamodels: judo-meta-expression, judo-meta-esm, judo-meta-jql, judo-meta-measure
+- License: Eclipse Public License 2.0
+
+## Docs
+
+- [README.md](README.md): Project overview with architecture diagrams and build instructions
+- [AGENTS.md](AGENTS.md): Developer guide with directory structure, build commands, and coding conventions
+- [.github/CIFLOW.md](.github/CIFLOW.md): Branching strategy, versioning rules, and CI/CD workflow details
+
+## Modules — Core
+
+- [adapter-esm/META-INF/MANIFEST.MF](adapter-esm/META-INF/MANIFEST.MF): Core Eclipse plugin implementing EsmModelAdapter, EsmMeasureProvider, and ExpressionValidatorOnEsm
+
+## Modules — Test
+
+- [adapter-esm-test/pom.xml](adapter-esm-test/pom.xml): Unit tests for EsmModelAdapter type resolution, measure handling, and attribute/reference lookup
+- [builder-jql-esm-test/pom.xml](builder-jql-esm-test/pom.xml): Tests for JQL expression parsing and building over ESM models
+- [osgi-itest/pom.xml](osgi-itest/pom.xml): OSGi integration tests using Pax Exam + Apache Karaf
+
+## Modules — Packaging
+
+- [feature-adapter-esm/feature.xml](feature-adapter-esm/feature.xml): Eclipse feature packaging for the adapter plugin (P2 repository)
+- [feature-builder-jql-esm/feature.xml](feature-builder-jql-esm/feature.xml): Eclipse feature packaging for the JQL builder (P2 repository)
+- [site/pom.xml](site/pom.xml): Maven site generation for documentation
+
+## Depends on
+
+- [judo-meta-esm](../judo-meta-esm): ESM metamodel — business entities, operations, access points, and UI structures
+- [judo-meta-expression](../judo-meta-expression): Expression metamodel — type-safe numeric, string, temporal, and collection expressions
+- [judo-meta-jql](../judo-meta-jql): JQL metamodel — Xtext-based declarative query language
+- [judo-meta-measure](../judo-meta-measure): SI units metamodel — measures, units, and conversion rates
+- [osgi-utils](../../runtime/osgi-utils): OSGi utility library — lifecycle tracking, config monitoring, ranked services
+- [epsilon-runtime](../../tools/epsilon-runtime): Eclipse Epsilon runtime for Maven and OSGi environments
+
+## Used by
+
+- [judo-jql-ide-eclipse](../../eclipse/judo-jql-ide-eclipse): Eclipse plugin for JQL editing with content assist and validation
+- [judo-meta-script](../judo-meta-script): Script metamodel — typed scripting language with ASM/ESM adapters
+- [judo-tatami](../../runtime/judo-tatami): Model transformation pipeline — ESM/PSM to deployable application artifacts
+
+## Optional
+
+- [.github/workflows/build.yml](.github/workflows/build.yml): CI/CD pipeline (GitHub Actions)
+- [LICENSE.txt](LICENSE.txt): Eclipse Public License 2.0 license text
+- [pom.xml](pom.xml): Parent POM with dependency management, plugin configuration, and build profiles
