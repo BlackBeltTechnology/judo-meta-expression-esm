@@ -20,6 +20,8 @@ package hu.blackbelt.judo.meta.expression.esm.osgi.itest;
  * #L%
  */
 
+import hu.blackbelt.judo.meta.expression.adapters.ModelAdapter;
+import hu.blackbelt.judo.meta.expression.adapters.esm.EsmModelAdapter;
 import hu.blackbelt.judo.meta.expression.operator.DecimalOperator;
 import hu.blackbelt.judo.meta.expression.runtime.ExpressionModel;
 import hu.blackbelt.judo.meta.expression.runtime.ExpressionModel.ExpressionValidationException;
@@ -33,6 +35,7 @@ import hu.blackbelt.judo.meta.esm.runtime.EsmModel.SaveArguments;
 import hu.blackbelt.judo.meta.expression.support.ExpressionModelResourceSupport;
 import hu.blackbelt.osgi.utils.osgi.api.BundleTrackerManager;
 import lombok.extern.slf4j.Slf4j;
+import org.junit.Assume;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.ops4j.pax.exam.Configuration;
@@ -44,8 +47,11 @@ import org.osgi.framework.*;
 
 import javax.inject.Inject;
 import java.io.*;
+import java.lang.reflect.Method;
 import java.math.BigDecimal;
 import java.util.Arrays;
+import java.util.Collection;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -182,8 +188,9 @@ public class ExpressionWithESMAdapterBundleITest {
     }
 
     private Model createMeasureModel() {
-        Measure mass = new EsmTestModelCreator.MeasureCreator("Mass").withUnit("mg").create();
-        Measure length = new EsmTestModelCreator.MeasureCreator("Length").withUnit("m").create();
+        Measure mass = new EsmTestModelCreator.MeasureCreator("Mass").withUnit("kg").create();
+        measureMap.put("Mass", mass);
+        Measure length = new EsmTestModelCreator.MeasureCreator("Length").withUnit("m").withUnit("cm").create();
         measureMap.put("Length", length);
         Measure time = new EsmTestModelCreator.MeasureCreator("Time").withDurationUnit("s", DurationType.SECOND).create();
         measureMap.put("Time", time);
@@ -216,32 +223,98 @@ public class ExpressionWithESMAdapterBundleITest {
     }
 
     @Test
-    public void testModelValidation() throws Exception {
+    public void testModelValidationEvl() throws Exception {
+        log.info("Running EVL validation...");
         validateExpressionOnEsm(log, esmModel, expressionModel);
+        log.info("EVL validation passed");
+    }
+
+    /**
+     * Test Zeta (Java) validation in OSGi context.
+     *
+     * <p>This test uses reflection to invoke the ExpressionZetaValidator
+     * since it may not be available in the released expression model.
+     * The test is skipped if the validator is not available.</p>
+     */
+    @Test
+    public void testModelValidationZeta() throws Exception {
+        final String ZETA_VALIDATOR_CLASS = "hu.blackbelt.judo.meta.expression.validation.ExpressionZetaValidator";
+
+        // Check if Zeta validator is available
+        Class<?> validatorClass;
+        try {
+            validatorClass = Class.forName(ZETA_VALIDATOR_CLASS);
+        } catch (ClassNotFoundException e) {
+            log.info("ExpressionZetaValidator not available - skipping Zeta validation test");
+            Assume.assumeTrue("ExpressionZetaValidator is not available", false);
+            return;
+        }
+
+        log.info("Running Zeta (Java) validation...");
+
+        // Create model adapter
+        EsmModelAdapter modelAdapter = new EsmModelAdapter(
+                esmModel.getResourceSet(),
+                esmModel.getResourceSet()
+        );
+
+        // Use reflection to invoke the validator
+        try {
+            Method validateMethod = validatorClass.getMethod(
+                    "validateExpression",
+                    org.slf4j.Logger.class,
+                    ExpressionModel.class,
+                    ModelAdapter.class,
+                    Collection.class,
+                    Collection.class,
+                    boolean.class
+            );
+
+            validateMethod.invoke(
+                    null, // static method
+                    log,
+                    expressionModel,
+                    modelAdapter,
+                    Collections.emptyList(), // expected errors
+                    Collections.emptyList(), // expected warnings
+                    false // sequential for deterministic results
+            );
+
+            log.info("Zeta validation passed");
+        } catch (java.lang.reflect.InvocationTargetException e) {
+            if (e.getCause() instanceof ExpressionValidationException) {
+                throw (ExpressionValidationException) e.getCause();
+            }
+            throw new RuntimeException("Zeta validation failed", e.getCause());
+        }
     }
 
 
 
     public void populateExpressionModel(ExpressionModel expressionModel) {
         ExpressionModelResourceSupport expressionModelResourceSupport = expressionModel.getExpressionModelResourceSupport();
+        // Valid: 1[kg] + 2[kg] - adding same measure
         expressionModelResourceSupport.addContent(newDecimalArithmeticExpressionBuilder()
                 .withLeft(newMeasuredDecimalBuilder().withValue(BigDecimal.ONE).withUnitName("kg").build())
                 .withOperator(DecimalOperator.ADD)
-                .withRight(newDecimalConstantBuilder().withValue(BigDecimal.TEN).build())
+                .withRight(newMeasuredDecimalBuilder().withValue(BigDecimal.valueOf(2)).withUnitName("kg").build())
                 .build());
 
+        // Valid: 1[kg] * 10 - measured times dimensionless
         expressionModelResourceSupport.addContent(newDecimalArithmeticExpressionBuilder()
                 .withLeft(newMeasuredDecimalBuilder().withValue(BigDecimal.ONE).withUnitName("kg").build())
                 .withOperator(DecimalOperator.MULTIPLY)
                 .withRight(newDecimalConstantBuilder().withValue(BigDecimal.TEN).build())
                 .build());
 
+        // Valid: 1[cm] + 10[m] - adding same measure (Length) with different units
         expressionModelResourceSupport.addContent(newDecimalArithmeticExpressionBuilder()
                 .withLeft(newMeasuredDecimalBuilder().withValue(BigDecimal.ONE).withUnitName("cm").build())
                 .withOperator(DecimalOperator.ADD)
                 .withRight(newMeasuredDecimalBuilder().withValue(BigDecimal.TEN).withUnitName("m").build())
                 .build());
 
+        // Valid: 1 + 10 - dimensionless addition
         expressionModelResourceSupport.addContent(newDecimalArithmeticExpressionBuilder()
                 .withLeft(newDecimalConstantBuilder().withValue(BigDecimal.ONE).build())
                 .withOperator(DecimalOperator.ADD)
