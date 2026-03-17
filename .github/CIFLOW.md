@@ -1,125 +1,151 @@
-# Development version and branch handling
+# Development Versioning and Branch Handling
 
-## Branches
+This document describes the branching strategy, version numbering, and CI/CD pipeline workflows used in this project. The strategy is based on [GitFlow](https://www.atlassian.com/git/tutorials/comparing-workflows/gitflow-workflow).
 
-Versioning policy of JUDO NG modules are based on GitFlow: https://www.atlassian.com/git/tutorials/comparing-workflows/gitflow-workflow.
+## Branch Strategy
 
-Branches:
-
-- **develop**: development branch contains latest development sources of the last active version
-- **feature/JNG-NUMBER_short_summary**: feature branches are based on **develop** and contains sources of new features that will be included in last active version
-- **(release/)1_0_beta1**: release branches of 1.0-beta1 (release/ prefix is still reserved for CI)
-- **bugfix/JNG-NUMBER_short_summary**, **support/JNG-NUMBER_short_summary**: bugfix and support branches are based on release branches and must be applied to release and development branches of newer versions too
-- **master**: contains latest released sources of the last active version
+The repository uses a structured branching model where each branch type has a specific purpose and lifecycle:
 
 ```mermaid
-graph LR
-    subgraph Branch Flow
-        master[master] --> develop[develop]
-        develop --> feature1[feature/JNG-1]
-        develop --> feature2[feature/JNG-2]
-        develop --> feature3[feature/JNG-3]
-        feature1 --> develop
-        feature2 --> develop
-        feature3 --> develop
-        develop --> release1[release/1.0-beta1]
-        release1 --> bugfix[bugfix/JNG-4]
-        bugfix --> release1
-        release1 --> develop
-        release1 --> master
-        develop --> release2[release/1.0-beta2]
-        release2 --> support[support/JNG-5]
-        support --> release2
-        release2 --> develop
-        release2 --> master
-        master --> hotfix[hotfix/JNG-6]
-        hotfix --> master
-        hotfix --> develop
+gitGraph
+    commit id: "init"
+    branch develop
+    checkout develop
+    commit id: "dev-1"
+    branch feature/JNG-1
+    commit id: "feat-1a"
+    commit id: "feat-1b"
+    checkout develop
+    merge feature/JNG-1 id: "merge-feat-1"
+    branch feature/JNG-2
+    commit id: "feat-2a"
+    checkout develop
+    merge feature/JNG-2 id: "merge-feat-2"
+    branch release/1.0-beta1
+    commit id: "rc-1"
+    branch bugfix/JNG-4
+    commit id: "bugfix-4"
+    checkout release/1.0-beta1
+    merge bugfix/JNG-4 id: "merge-bugfix"
+    checkout develop
+    merge release/1.0-beta1 id: "merge-release"
+    checkout master
+    merge release/1.0-beta1 id: "release-1.0"
+```
+
+| Branch Pattern | Base Branch | Purpose |
+|---------------|-------------|---------|
+| `develop` | — | Main development branch. Contains the latest development sources of the active version. All features merge here. |
+| `feature/JNG-<number>_<summary>` | `develop` | New feature development. Named after the JIRA ticket. Merged back into `develop` when complete. |
+| `(release/)X.Y-betaN` | `develop` | Release candidate branches. The `release/` prefix is reserved for CI automation. Created when preparing a new release. |
+| `bugfix/JNG-<number>_<summary>` | `release/*` | Bug fixes discovered during release testing. Applied to the release branch and must also be applied to `develop` and any newer release branches. |
+| `support/JNG-<number>_<summary>` | `release/*` | Minor enhancements to a previous release. Merged back to the release branch when the update is ready. |
+| `master` | — | Contains the latest released (production) sources of the active version. Only receives merges from release branches. |
+
+## Version Numbers
+
+Version numbers follow semantic versioning with these rules:
+
+| Event | Version Change | Example |
+|-------|---------------|---------|
+| Start a `feature/` branch | No version change | Inherits from `develop` |
+| Start a `release/` branch | Increment 2nd number on `develop` | `1.0` → `1.1` on develop |
+| Start a `bugfix/` branch | No version change | Inherits from release branch |
+| Start a `support/` branch | Increment 3rd number | `1.0.0` → `1.0.1` |
+| Start a `hotfix/` branch | Increment 4th number | `1.0.0.0` → `1.0.0.1` |
+| Non-master builds | Append timestamp + commit + branch | `1.0.2.20260225_120000_abc1234_develop` |
+| Master/release builds | Use base version as-is | `1.0.2` |
+
+## CI/CD Workflows
+
+The project uses GitHub Actions with several interconnected workflows:
+
+### Build Pipeline Overview
+
+```mermaid
+flowchart LR
+    subgraph Triggers
+        Push[Push to develop]
+        PR[PR to develop/master/<br/>increment/release]
     end
 
-    style master fill:#90EE90
-    style develop fill:#6495ED
-    style feature1 fill:#FFD700
-    style feature2 fill:#FFD700
-    style feature3 fill:#FFD700
-    style release1 fill:#00FFFF
-    style release2 fill:#00FFFF
-    style bugfix fill:#FF6347
-    style support fill:#7FFFD4
-    style hotfix fill:#FF6347
+    subgraph build.yml
+        Version[Calculate Version]
+        Build[Maven Build + Test]
+        Deploy[Deploy to Nexus]
+        Tag[Create Version Tag]
+        Release[Create GitHub Release]
+    end
+
+    subgraph Conditional
+        MergeTag[Create merge-pr tag]
+        Sonar[Sonar Analysis]
+    end
+
+    Push --> Version
+    PR --> Version
+    Version --> Build --> Deploy --> Tag
+    Tag -->|develop branch| Release
+    Tag -->|increment/release PR| MergeTag
+    Deploy -->|develop only| Sonar
+
+    MergeTag -->|triggers| MPT[merge-pr-tagged.yml]
 ```
 
-## Version numbers
+### build.yml — Main Build Workflow
 
-Version numbers are increased using semantic versioning:
+This is the primary workflow, triggered on pushes to `develop` and pull requests targeting `develop`, `master`, `increment/*`, or `release/*` branches.
 
-- do not change version numbers on starting feature/ branches
-- 2nd number in version of **develop** branch is increased when a release branch started
-- do not change version numbers on bugfix/ branches - that are applied on release branches during testing before releasing it (merging to master)
-- 3rd number in version of support/ branches is increased when started - it is used to support a previous release including new (minor) changes; support/ branches are merged back to release branch when update is released (without merging changes to master)
-- 4th number in version of hotfix/ branches is increased when started (that are applied on both release and master branches)
+**What it does:**
 
-## GitHub Action Flows
+1. **Version calculation** — For `master`/`release/*` branches, uses the POM version directly (without `-SNAPSHOT`). For all other branches, appends a timestamp, short commit ID, and branch name to create a unique version.
+2. **Maven build** — Runs `./mvnw deploy` with the `-Psign-artifacts` and `-Prelease-judong` profiles, which builds, tests, signs, and deploys artifacts to the JuDong Nexus repository.
+3. **P2 repository release** — Deploys Eclipse P2 repository artifacts separately.
+4. **Sonar analysis** — Runs on `develop` branch only (non-blocking).
+5. **Version tagging** — Creates a `v<version>` git tag.
+6. **PR merge tag** — For `increment/*` and `release/*` PRs, creates a `merge-pr/<pr-number>` tag to trigger the merge workflow.
+7. **GitHub release** — For `develop` builds, creates a pre-release with generated changelog.
 
-### build.yml
+### merge-pr-tagged.yml — PR Merge Automation
+
+Triggered when a `merge-pr/*` tag is pushed (by the build workflow).
 
 ```mermaid
 flowchart TD
-    A[Push on develop or PR on develop/master/increment/release] --> B{Branch type?}
-    B -->|master, release/*| C[Set version from pom.xml]
-    B -->|develop, increment/*| D[Set version major.minor.qualifier.date_commitId_branchName]
-    C --> E[Build and deploy to nexus]
-    D --> E
-    E --> F[Create git tag v-version]
-    F --> G{Branch type?}
-    G -->|increment/*, release/*| H[Create tag merge-pr/version]
-    H --> I[Trigger merge-pr-tagged.yml]
-    G -->|develop| J[Build change log]
-    J --> K[Create GitHub release prerelease]
+    Start[merge-pr tag pushed]
+    Start --> CheckVersion{Version format?}
+    CheckVersion -->|major.minor.qualifier| MergeMaster[Merge PR to master]
+    CheckVersion -->|other format| SquashDevelop[Squash PR to develop]
+    MergeMaster --> TriggerRelease[Trigger create-release-on-master.yml]
+    SquashDevelop --> TriggerBuild[Trigger build.yml]
+    MergeMaster --> Cleanup[Delete merge-pr tag]
+    SquashDevelop --> Cleanup
 ```
 
-### merge-pr-tagged.yml
+### create-release-on-master.yml — Master Release
+
+Triggered when code is pushed to `master` (after a release branch merge). Creates a final (non-prerelease) GitHub release with a generated changelog.
+
+### release.yml — Manual Release Trigger
+
+Manually triggered workflow for creating release branches:
 
 ```mermaid
 flowchart TD
-    A[Push on merge-pr/* tag] --> B[Get version from tag name]
-    B --> C{Version format?}
-    C -->|major.minor.qualifier| D[Merge PR to master]
-    D --> E[Trigger create-release-on-master.yml]
-    C -->|other| F[Squash PR to develop]
-    F --> G[Trigger build.yml]
-    D --> H[Delete merge-pr/version tag]
-    F --> H
+    Start[Manual trigger with version input]
+    Start --> CheckInput{Given version?}
+    CheckInput -->|'auto'| AutoVersion[Use POM version without -SNAPSHOT]
+    CheckInput -->|specific version| UseVersion[Use given version]
+    AutoVersion --> CalcNext[Next version = qualifier + 1]
+    UseVersion --> CalcNext
+    CalcNext --> PRMaster[Create PR to master<br/>with release version]
+    CalcNext --> PRDevelop[Create PR to develop<br/>with next version]
+    PRMaster --> BuildTrigger1[Trigger build.yml]
+    PRDevelop --> BuildTrigger2[Trigger build.yml]
 ```
 
-### create-release-on-master.yml
+## Development Rules
 
-```mermaid
-flowchart TD
-    A[Push on master branch] --> B[Get version from tag name]
-    B --> C[Build change log]
-    C --> D[Create GitHub release last]
-```
+> **Important:** There is no commit without a ticket number. Every pull request and commit message must contain a JIRA ticket reference (e.g., `JNG-xxx`).
 
-### release.yml
-
-```mermaid
-flowchart TD
-    A[Manually triggered with version] --> B{Version is?}
-    B -->|auto| C[Set release version from pom.xml]
-    B -->|other| D[Set release version to given version]
-    C --> E[Set next version = qualifier + 1]
-    D --> E
-    E --> F[Create PR on master with release version]
-    F --> G[Trigger build.yml]
-    E --> H[Create PR on develop with next version]
-    H --> I[Trigger build.yml]
-```
-
-## How to develop
-
-For issue tracking we are using [JIRA](https://blackbelt.atlassian.net/jira/dashboards).
-
-> **Important:** There is no commit without ticket number
-
-So for pull request or commit `JNG-xxx` have to be presented in the commit.
+Issue tracking is managed in [JIRA](https://blackbelt.atlassian.net/jira/dashboards).
