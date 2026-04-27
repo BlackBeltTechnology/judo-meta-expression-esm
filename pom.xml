@@ -106,7 +106,7 @@
         <pax-exam-version>4.13.5</pax-exam-version>
 
         <judo-meta-expression-version>1.0.5.20260312_050411_8c879fe1_develop</judo-meta-expression-version>
-        <judo-meta-esm-version>1.2.0.20260316_094051_c33bbe47_develop</judo-meta-esm-version>
+        <judo-meta-esm-version>1.2.0.20260427_171039_359c6685_feature_JNG_6396_fix_derived_name_fqn_resolution</judo-meta-esm-version>
         <judo-meta-jql-version>1.0.4.20260312_044738_20a09856_develop</judo-meta-jql-version>
         <judo-meta-measure-version>1.0.2.20260312_045735_df1ac44d_develop</judo-meta-measure-version>
 
