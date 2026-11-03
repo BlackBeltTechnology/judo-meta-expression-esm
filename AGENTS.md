@@ -136,7 +136,7 @@ run and report every failure at the end use `-fae`.
 - **JaCoCo 0.8.12**, **SonarQube** (`sonar-maven-plugin` 3.9.1.2184), **Surefire 3.5.1**
 - **SLF4J 2.0.16** + **Logback 1.5.12** for logging
 - **Flatten Maven Plugin** — resolves CI-friendly `${revision}` into the deployed POM
-- **Judo Zeta / Epsilon runtime** 2.8.0 — validation support (Epsilon imports are `resolution:=optional`)
+- **Judo Zeta / Epsilon runtime** 2.8.0 — validation support (Epsilon imports are `resolution:=optional`); `adapter-esm/pom.xml` declares `epsilon-runtime-execution` `provided` (adapter has no Epsilon code). See change: split-etl-artifacts.
 
 ### JUDO metamodel dependencies
 
