@@ -106,7 +106,7 @@
         <pax-exam-version>4.13.5</pax-exam-version>
 
         <judo-meta-expression-version>1.0.5.20261103_233912_d45144f7_feature_JNG_6349_AddZetaValidatiob</judo-meta-expression-version>
-        <judo-meta-esm-version>1.2.0.20261104_063837_aec1bfae_feature_JNG_6349_AddZetaValidatiob</judo-meta-esm-version>
+        <judo-meta-esm-version>1.2.0.20261105_084617_6be5c643_feature_JNG_6349_AddZetaValidatiob</judo-meta-esm-version>
         <judo-meta-jql-version>1.0.4.20260312_044738_20a09856_develop</judo-meta-jql-version>
         <judo-meta-measure-version>1.0.2.20261103_233614_dd7c37db_feature_JNG_6349_AddZetaValidatiob</judo-meta-measure-version>
 
