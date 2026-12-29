@@ -131,9 +131,9 @@ run and report every failure at the end use `-fae`.
 - **Eclipse Tycho 4.0.13** — Eclipse plugin / feature / P2 site builds
 - **Xtext / Xtend 2.39.0** (`emf-mwe2-launch` 2.13.0) — language infrastructure and code generation
 - **OSGi** — modular runtime; the adapter bundle uses lazy activation
-- **Lombok 1.18.34** — annotation processing (standard JAR modules only, never Tycho modules)
+- **Lombok 1.18.48** — annotation processing (standard JAR modules only, never Tycho modules)
 - **JUnit 5 (Jupiter)** + **Hamcrest** matchers; **Pax Exam 4.13.5** + **Apache Karaf 4.4.7** for OSGi ITs
-- **JaCoCo 0.8.12**, **SonarQube** (`sonar-maven-plugin` 3.9.1.2184), **Surefire 3.5.1**
+- **JaCoCo 0.8.16**, **SonarQube** (`sonar-maven-plugin` 3.9.1.2184), **Surefire 3.5.1**
 - **SLF4J 2.0.16** + **Logback 1.5.12** for logging
 - **Flatten Maven Plugin** — resolves CI-friendly `${revision}` into the deployed POM
 - **Judo Zeta / Epsilon runtime** 2.8.0 — validation support (Epsilon imports are `resolution:=optional`); `adapter-esm/pom.xml` declares `epsilon-runtime-execution` `provided` (adapter has no Epsilon code). See change: split-etl-artifacts.
