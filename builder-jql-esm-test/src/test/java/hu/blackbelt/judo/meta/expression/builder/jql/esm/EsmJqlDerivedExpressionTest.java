@@ -334,4 +334,42 @@ public class EsmJqlDerivedExpressionTest extends  AbstractEsmJqlExpressionBuilde
         assertThat(createExpression(entityA, "self.bCount"), hasToString("self=>bs!filter(_iterator_1 | (LENGTH(_iterator_1.bField) > 0))!count()"));
     }
 
+    @Test
+    public void testSelfInLambda() {
+        StringType stringType = newStringTypeBuilder().withName("string").build();
+        EntityType office = new EntityCreator("Office").withAttribute("color", stringType).create();
+        EntityType ball = new EntityCreator("Ball").withAttribute("color", stringType).create();
+        EntityType user = new EntityCreator("User")
+                .withAttribute("color", stringType)
+                .withObjectRelation("office", office)
+                .withCollectionRelation("balls", ball)
+                .withDerivedReference("sameColor", ball, "demo::Ball!filter(b | b.color == self.color)")
+                .create();
+        EntityType team = new EntityCreator("Team").withObjectRelation("leader", user).create();
+        initResources(createTestModel(office, ball, user, team, stringType));
+
+        assertThat(createExpression(user, "self.balls!filter(b | b.color == self.color)"),
+                hasToString("self=>balls!filter(_iterator_1 | (_iterator_1.color == self.color))"));
+        assertThat(createExpression(user, "demo::Ball!filter(b | b.color == self.office.color)").toString(),
+                containsString(".color == self->office.color)"));
+        assertThat(createExpression(user, "self.balls!filter(b | self.balls!exists(c | c.color == self.color))"), notNullValue());
+        assertThat(createExpression(user, "demo::User!filter(u | u != self)"), notNullValue());
+        assertThat(createExpression(user, "self.balls!sort(b | b.color == self.color)"), notNullValue());
+
+        // self of a referenced derived member is its own owner
+        assertThat(createExpression(team, "self.leader.sameColor").toString(), containsString("self->leader.color"));
+    }
+
+    @Test
+    public void testOtherOuterVariableIsRejectedInLambda() {
+        StringType stringType = newStringTypeBuilder().withName("string").build();
+        EntityType ball = new EntityCreator("Ball").withAttribute("color", stringType).create();
+        EntityType user = new EntityCreator("User").withCollectionRelation("balls", ball).create();
+        initResources(createTestModel(ball, user, stringType));
+
+        JqlExpressionBuildException exception = assertThrows(JqlExpressionBuildException.class,
+                () -> createExpression(user, "self.balls!filter(b | self.balls!exists(c | c.color == b.color))"));
+        assertThat(exception.getMessage(), containsString("Unknown symbol: b"));
+    }
+
 }
