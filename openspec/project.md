@@ -20,7 +20,7 @@
 - **ESM Model** - Judo Enterprise Service Model metamodel (judo-meta-esm)
 
 ### Runtime
-- **Apache Karaf** 4.4.7 - OSGi container
+- **Apache Karaf** 4.5.1 - OSGi container
 - **Pax Exam** 4.13.5 - OSGi integration testing
 
 ### Build & Testing
