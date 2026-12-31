@@ -73,7 +73,7 @@ order — `adapter-esm` produces the artifact every other module consumes.
 | `adapter-esm-test` | `…expression.esm.model.test`, `jar` | Proves the adapter contract directly: `EsmModelAdapterTest` covers type-name round-tripping, attribute/reference vs. transfer-attribute/transfer-relation lookup, collection detection, generalization and mixin traversal, sequences and measure resolution. Its `validation/` package (`ExpressionEsmValidationTest`, `ExpressionEsmValidationPerformanceTest`, `ValidatorType`) drives `ExpressionValidatorOnEsm` and asserts on expected error/warning sets. Ships `EsmTestModelCreator` in `src/main`, so models are *built* by ESM builder DSL rather than loaded from serialized files. |
 | `builder-jql-esm-test` | `…expression.builder.jql.esm.test`, `jar` | The other half of the story: parses **JQL source text** against ESM through `judo-meta-jql`, checking that the JQL builder plus this adapter together produce correct expression graphs — `EsmJqlExpressionBuilderTest` (constants, arithmetic, navigation, filters) and `EsmJqlDerivedExpressionTest` (derived attribute/relation getters resolved through the adapter's `get*Getter` methods). No such module exists on the PSM side. |
 | `feature-adapter-esm` | `…expression.adapter.esm.feature`, `eclipse-feature` | Installable Eclipse feature wrapping the adapter plugin. Descriptor only — no sources. |
-| `osgi-itest` | `…expression.esm.osgi.test`, `jar` | Pax Exam 4.13.5 boots an Apache Karaf 4.4.7 container and asserts the bundle actually resolves and works there (`ExpressionWithESMAdapterBundleITest`, `KarafFeatureProvider`) — the check a JVM-only unit test structurally cannot make. Carries its own `EsmTestModelCreator` copy because the container classloader cannot see the test module's. |
+| `osgi-itest` | `…expression.esm.osgi.test`, `jar` | Pax Exam 4.13.5 boots an Apache Karaf 4.5.1 container and asserts the bundle actually resolves and works there (`ExpressionWithESMAdapterBundleITest`, `KarafFeatureProvider`) — the check a JVM-only unit test structurally cannot make. Carries its own `EsmTestModelCreator` copy because the container classloader cannot see the test module's. |
 | `site` | `…expression.esm.site`, `eclipse-repository` | Builds the P2 update site. `site/category.xml` publishes two categories — `esm_adapter` (`…adapter.esm.feature`) and `esm_adapters_source` (`…adapter.esm.feature.source`). |
 
 **Unwired directory — do not assume it builds.** `feature-builder-jql-esm/`
@@ -132,7 +132,7 @@ run and report every failure at the end use `-fae`.
 - **Xtext / Xtend 2.39.0** (`emf-mwe2-launch` 2.13.0) — language infrastructure and code generation
 - **OSGi** — modular runtime; the adapter bundle uses lazy activation
 - **Lombok 1.18.48** — annotation processing (standard JAR modules only, never Tycho modules)
-- **JUnit 5 (Jupiter)** + **Hamcrest** matchers; **Pax Exam 4.13.5** + **Apache Karaf 4.4.7** for OSGi ITs
+- **JUnit 5 (Jupiter)** + **Hamcrest** matchers; **Pax Exam 4.13.5** + **Apache Karaf 4.5.1** for OSGi ITs
 - **JaCoCo 0.8.16**, **SonarQube** (`sonar-maven-plugin` 3.9.1.2184), **Surefire 3.5.1**
 - **SLF4J 2.0.16** + **Logback 1.5.12** for logging
 - **Flatten Maven Plugin** — resolves CI-friendly `${revision}` into the deployed POM
