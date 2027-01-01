@@ -1,6 +1,6 @@
 # AGENTS.md — `builder-jql-esm-test/src/test/java/hu/blackbelt/judo/meta/expression/builder/jql/esm`
 
-JUnit tests of the JQL expression builder against ESM models. One abstract base sets up resources and helpers; two concrete classes hold the cases.
+JUnit tests of the JQL expression builder against ESM models. One base class sets up resources and helpers; two subclasses hold the cases.
 
 | File | Purpose |
 | --- | --- |
